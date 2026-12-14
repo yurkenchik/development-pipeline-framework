@@ -1,0 +1,8 @@
+{
+    "commands": [
+        { "name": "engine tests", "command": "npm test --silent", "cwd": "engine" },
+        { "name": "type check", "command": "npx --yes -p typescript@5.9.3 tsc -p tsconfig.json --noEmit", "cwd": "engine" },
+        { "name": "constraints.json current", "command": "node engine/tools/build-constraints.ts --check" },
+        { "name": "registry.json current", "command": "node milestones/06-pipeline-rules/tools/build-registry.mjs --check" }
+    ]
+}

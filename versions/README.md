@@ -1,0 +1,29 @@
+> **Status:** version ledger — the only file in `versions/` that changes after a release (one row per release).
+> **Last updated at:** 2026-12-14 · Rules: [`../distribution/REQUIREMENTS.md`](../distribution/REQUIREMENTS.md) DST-FR-13/14 (OP-D8). How to release: [`../RELEASE-PIPELINE.md`](../RELEASE-PIPELINE.md).
+
+# Versions
+
+Each release has one notes file, `<version>.md`. It is written **before** the tag and **frozen** once tagged; a correction goes in the next version. Projects pin a version in `pipeline.profile` (`Framework ref`) and move only when they run `pipeline upgrade`.
+
+## What a number promises
+
+The bump says what an upgrading project should expect, not how much code changed.
+
+| Bump | For a project that upgrades | Examples |
+|------|-----------------------------|----------|
+| **major** | A branch that passed may now fail, or the project must edit its own files. | New Blocking rule, tighter gate, new required profile row, shim or lock format change |
+| **minor** | Additions only — nothing that passed starts failing. | New commands, advisory rules, optional profile rows |
+| **patch** | Fixes — no verdict should change. | Clearer messages, bug fixes, docs |
+| **initial** | The first release only. | — |
+
+Pre-releases (`2.0.0-rc.1`) are installed only by name; `pipeline upgrade latest` skips them.
+
+## Notes file sections
+
+Every `<version>.md` has these 7 sections, in this order, none empty: **Summary · What changed · Why · How to apply · Where · Compatibility · Provenance**. Compatibility carries a `**Bump:** major|minor|patch|initial` line; the release check compares it with the numbers.
+
+## Released versions
+
+| Version | Date | Bump | Summary |
+|---------|------|------|---------|
+| [v0.1.0](0.1.0.md) | 2026-12-15 | initial | First release: rule catalogue, rooms engine, harness hooks, validators, git hooks + GitHub CI, version ledger |
