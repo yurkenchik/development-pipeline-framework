@@ -1,0 +1,75 @@
+# Pipeline CI (G7 · CI-FR-12). Copy to .github/workflows/pipeline.yml in the host repo, then make the
+# "pipeline" check required on main and development (see ci/README.md). CI is the authority; local hooks are feedback.
+name: pipeline
+
+on:
+  pull_request:
+    branches: [main, development]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the PR head with full history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node (the engine runs TypeScript directly, Node ≥ 22.18)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Restore the framework cache (one folder per locked commit)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pipeline-framework
+          key: pipeline-framework-${{ hashFiles('.pipeline/framework.lock') }}
+
+      - name: Fetch the framework the lock pins (through the committed shim, DST-FR-07)
+        id: framework
+        shell: bash
+        run: |
+          # >>> fetch-framework
+          set -euo pipefail
+          if ! path="$(.pipeline/bin/pipeline --framework-root 2>"$RUNNER_TEMP/pipeline-fetch.err")"; then
+            echo "::error title=pipeline::$(tr '\n' ' ' < "$RUNNER_TEMP/pipeline-fetch.err")"
+            exit 1
+          fi
+          echo "Framework at $path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          # <<< fetch-framework
+
+      # Host tools (pipeline.profile §7 check commands, the slice / full-suite commands) need their own setup here,
+      # e.g. actions/setup-java + gradle cache, or `npm ci`. Every commit is re-tested, so the suite must run offline-safe.
+      # - uses: actions/setup-java@v4
+      #   with: { distribution: temurin, java-version: 21 }
+
+      - name: Restore the green-commit cache (CI-FR-08)
+        uses: actions/cache/restore@v4
+        with:
+          path: .pipeline-ci/passed.json
+          key: pipeline-passed-${{ github.event.pull_request.number }}-${{ github.run_id }}
+          restore-keys: |
+            pipeline-passed-${{ github.event.pull_request.number }}-
+
+      - name: pipeline ci
+        env:
+          PIPELINE_CI_CACHE: .pipeline-ci/passed.json
+        run: node "${{ steps.framework.outputs.path }}/ci/github/run-ci.mjs"
+
+      - name: Keep the green-commit cache, pass or fail
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .pipeline-ci/passed.json
+          key: pipeline-passed-${{ github.event.pull_request.number }}-${{ github.run_id }}
