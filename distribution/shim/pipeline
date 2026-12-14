@@ -1,0 +1,98 @@
+#!/bin/sh
+# Pipeline shim (DST-FR-01..04, FW-DEC-40). Committed in the host as .pipeline/bin/pipeline by `pipeline setup` / `upgrade`.
+# Runs the framework version pipeline.profile pins (Framework ref) and .pipeline/framework.lock locks to a commit,
+# fetched once per machine into the cache. Needs only sh, git and Node >= 22.18. Exit 2 = cannot run the pinned engine.
+# `pipeline --framework-root` fetches if needed and prints the framework folder instead of running it (CI, DST-FR-07).
+set -u
+
+fail() {
+    printf 'pipeline: %s\n' "$1" >&2
+    exit 2
+}
+
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || fail "cannot locate the shim"
+root=$(dirname -- "$(dirname -- "$here")")
+node=${PIPELINE_NODE:-node}
+
+# DST-FR-04 — the engine runs TypeScript directly (type stripping), so Node must be >= 22.18.
+version=$("$node" --version 2>/dev/null) || fail "Node not found ('$node') — install Node >= 22.18 or set PIPELINE_NODE"
+numbers=${version#v}
+major=${numbers%%.*}
+rest=${numbers#*.}
+minor=${rest%%.*}
+case "$major$minor" in
+    '' | *[!0-9]*) fail "cannot read the Node version '$version'" ;;
+esac
+if [ "$major" -lt 22 ] || { [ "$major" -eq 22 ] && [ "$minor" -lt 18 ]; }; then
+    fail "Node $version is too old — the engine needs ≥ 22.18"
+fi
+
+# The `Framework ref` row: | Framework ref | `<repository>` @ `<tag or commit>` — comment |
+profile="$root/pipeline.profile"
+repository=''
+pinned=''
+if [ -f "$profile" ]; then
+    row=$(grep -E '^\| *Framework ref *\|' "$profile" | head -n 1)
+    repository=$(printf '%s' "$row" | sed -nE 's/^[^`]*`([^`]+)`[[:space:]]*@[[:space:]]*`([^`]+)`.*/\1/p')
+    pinned=$(printf '%s' "$row" | sed -nE 's/^[^`]*`([^`]+)`[[:space:]]*@[[:space:]]*`([^`]+)`.*/\2/p')
+fi
+
+# DST-FR-03 — a working copy of the framework, for developing it. Loud locally, refused in CI.
+if [ -n "${PIPELINE_FRAMEWORK_DIR:-}" ]; then
+    if [ "${1:-}" = ci ] || { [ -n "${CI:-}" ] && [ "${CI:-}" != false ]; }; then
+        fail "PIPELINE_FRAMEWORK_DIR is refused in CI — CI runs only the pinned framework (DST-FR-03)"
+    fi
+    [ -f "$PIPELINE_FRAMEWORK_DIR/engine/src/cli/cli.ts" ] || fail "PIPELINE_FRAMEWORK_DIR=$PIPELINE_FRAMEWORK_DIR has no engine/src/cli/cli.ts"
+    printf 'pipeline: using the working copy %s (PIPELINE_FRAMEWORK_DIR), not the pinned %s\n' "$PIPELINE_FRAMEWORK_DIR" "${pinned:-version}" >&2
+    if [ "${1:-}" = --framework-root ]; then
+        printf '%s\n' "$PIPELINE_FRAMEWORK_DIR"
+        exit 0
+    fi
+    exec "$node" "$PIPELINE_FRAMEWORK_DIR/engine/src/cli/cli.ts" "$@"
+fi
+
+[ -f "$profile" ] || fail "no pipeline.profile at $root — wire the repo with 'pipeline setup <repository> <version|latest>' first"
+case "$repository$pinned" in
+    '' | *'{{'*) fail "pipeline.profile has no 'Framework ref' row (\`<repository>\` @ \`<tag or commit>\`)" ;;
+esac
+
+# DST-FR-02 — the lock pins the exact commit; the tag is for people.
+lock="$root/.pipeline/framework.lock"
+[ -f "$lock" ] || fail "no .pipeline/framework.lock — run 'pipeline upgrade $pinned' to lock the exact commit"
+locked_ref=$(sed -n 's/^ref[[:space:]][[:space:]]*//p' "$lock" | head -n 1)
+commit=$(sed -n 's/^commit[[:space:]][[:space:]]*//p' "$lock" | head -n 1)
+[ "$locked_ref" = "$pinned" ] || fail "pipeline.profile pins $pinned but .pipeline/framework.lock is for ${locked_ref:-nothing} — run 'pipeline upgrade $pinned'"
+case "$commit" in
+    '' | *[!0-9a-f]*) fail ".pipeline/framework.lock has no commit SHA" ;;
+esac
+[ "${#commit}" -eq 40 ] || fail ".pipeline/framework.lock commit '$commit' is not a full 40-character SHA"
+
+cache=${PIPELINE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/pipeline-framework}
+target="$cache/$commit"
+if [ ! -f "$target/engine/src/cli/cli.ts" ]; then
+    mkdir -p "$cache" || fail "cannot create the cache $cache"
+    temp=$(mktemp -d "$cache/.fetch-XXXXXX") || fail "cannot write to the cache $cache"
+    if ! error=$(git clone --quiet --no-checkout -- "$repository" "$temp/framework" 2>&1); then
+        rm -rf "$temp"
+        fail "cannot fetch $repository — first use of $pinned on this machine needs the repository ($error)"
+    fi
+    resolved=$(git -C "$temp/framework" rev-parse --verify --quiet "$pinned^{commit}")
+    if [ "$resolved" != "$commit" ]; then
+        rm -rf "$temp"
+        fail "tag $pinned now points at ${resolved:-nothing}, but .pipeline/framework.lock says $commit — a released tag must never move; ask the framework owner"
+    fi
+    if ! git -C "$temp/framework" -c advice.detachedHead=false checkout --quiet "$commit"; then
+        rm -rf "$temp"
+        fail "cannot check out $commit from $repository"
+    fi
+    # Atomic: a folder appears in the cache only complete. A run that lost the race keeps the winner's copy.
+    "$node" -e 'try { require("node:fs").renameSync(process.argv[1], process.argv[2]); } catch (error) { if (!["ENOTEMPTY", "EEXIST"].includes(error.code)) { throw error; } }' "$temp/framework" "$target" \
+        || { rm -rf "$temp"; fail "cannot move the fetched framework into $target"; }
+    rm -rf "$temp"
+fi
+
+if [ "${1:-}" = --framework-root ]; then
+    printf '%s\n' "$target"
+    exit 0
+fi
+exec "$node" "$target/engine/src/cli/cli.ts" "$@"
