@@ -1,0 +1,102 @@
+# NOT SUPPORTED IN v1 — the framework's CI is GitHub only (OP-C6): see ci/README.md. Kept for a later GitLab wrapper; cl-pipeline-init no longer uses it.
+# ==========================================================================================
+# pipeline-rules.gitlab-ci.yml — the authoritative gate for the Pipeline Rules enforcement layer.
+#
+# "Hooks are feedback; CI is the authority." Pre-commit gives fast local signal; THIS is where
+# a Blocking-severity mechanical rule actually stops a merge.
+#
+# ADOPT: in your repo's .gitlab-ci.yml:
+#     include:
+#       - local: 'enforcement/ci/pipeline-rules.gitlab-ci.yml'
+# then ensure a `test` stage exists (or rename `stage:` below).
+#
+# Each job runs one mechanical validator from the enforcement layer and cites its rule IDs.
+# registry.json is the source of truth for which rules are enabled/severity — the `manifest`
+# job surfaces it in the log so a reviewer can see the active rule set for this pipeline run.
+# ==========================================================================================
+
+variables:
+  # Point these at your repo's real layout if they differ from the defaults baked into the checkers.
+  PIPELINE_RULES_REGISTRY: "milestones/06-pipeline-rules/registry.json"
+
+.pipeline-rules-base:
+  stage: test
+  image: node:22-alpine
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+# --- 0. Manifest: echo the active rule set (from registry.json) so the run is auditable. ----
+pipeline-rules:manifest:
+  extends: .pipeline-rules-base
+  script:
+    - apk add --no-cache jq >/dev/null
+    - echo "Pipeline Rules active manifest ($PIPELINE_RULES_REGISTRY):"
+    - jq '.totals' "$PIPELINE_RULES_REGISTRY"
+    - echo "Blocking + enabled mechanical rules enforced by the jobs below:"
+    - jq -r '.rules[] | select(.enabled and .check=="mechanical" and .severity=="Blocking") | "  \(.id)  \(.title)"' "$PIPELINE_RULES_REGISTRY"
+  allow_failure: true   # informational only
+
+# --- 1. Requirement traceability: REQ-011/013/060/065/067, FMT-031/032/033, TST-021 --------
+pipeline-rules:traceability:
+  extends: .pipeline-rules-base
+  script:
+    - node enforcement/checkers/check-traceability.mjs
+  # Blocking: an untraced requirement fails the pipeline.
+
+# --- 2. Secret scan (tripwire): FMT-049 (partial) ------------------------------------------
+pipeline-rules:secrets:
+  extends: .pipeline-rules-base
+  script:
+    - node enforcement/checkers/check-secrets.mjs
+  # Blocking: a high-signal secret match fails the pipeline. Pair with gitleaks for real coverage.
+
+# --- 3. TS architecture (layer boundaries): ARC-002/003/004/005/010/118/135, FMT-021/022/023/024
+pipeline-rules:ts-layers:
+  extends: .pipeline-rules-base
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      exists: [tsconfig.json]
+    - if: '$CI_COMMIT_BRANCH'
+      exists: [tsconfig.json]
+  script:
+    - npm ci
+    - npx depcruise src --config enforcement/typescript/dependency-cruiser.config.cjs
+
+# --- 4. TS lint (edge/idiom rules): ARC-118/158, FMT-011..085 (see .eslintrc.cjs) ----------
+pipeline-rules:ts-lint:
+  extends: .pipeline-rules-base
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      exists: [tsconfig.json]
+    - if: '$CI_COMMIT_BRANCH'
+      exists: [tsconfig.json]
+  script:
+    - npm ci
+    - npx eslint . --max-warnings=0 --config enforcement/typescript/.eslintrc.cjs
+
+# --- 5. TS strict typecheck: FMT-067, ARC-157 ---------------------------------------------
+pipeline-rules:ts-typecheck:
+  extends: .pipeline-rules-base
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      exists: [tsconfig.json]
+    - if: '$CI_COMMIT_BRANCH'
+      exists: [tsconfig.json]
+  script:
+    - npm ci
+    - npx tsc --noEmit -p tsconfig.json
+
+# --- 6. Java/Spring architecture (ArchUnit): ARC-002/003/004/005/010/160/161/162 -----------
+# ArchUnit runs inside your normal test phase; this job is the explicit gate for repos that
+# want it isolated. Uses the JDK image; skips automatically where there is no pom.xml/build.gradle.
+pipeline-rules:java-arch:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      exists: [pom.xml]
+    - if: '$CI_COMMIT_BRANCH'
+      exists: [pom.xml]
+  script:
+    - ./mvnw -q -Dtest=ArchitectureRulesTest test

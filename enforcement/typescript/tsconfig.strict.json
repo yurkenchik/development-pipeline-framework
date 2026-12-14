@@ -1,0 +1,46 @@
+{
+  "//": "Strict TS base for the Pipeline Rules enforcement layer.",
+  "//FMT-067": "strict compiler/type settings on — extend this from your repo tsconfig.json.",
+  "//ARC-157": "layers are alias-addressed — see paths below; forbids deep relative imports (with FMT-021).",
+  "//adopt": "In your repo: { \"extends\": \"./enforcement/typescript/tsconfig.strict.json\", \"compilerOptions\": { \"baseUrl\": \".\" } }",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+
+    "//": "FMT-067 — strictness",
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "strictBindCallApply": true,
+    "strictPropertyInitialization": true,
+    "noImplicitThis": true,
+    "useUnknownInCatchVariables": true,
+    "alwaysStrict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "declaration": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+
+    "//ARC-157": "alias-addressed layers; mirror these in your bundler + dependency-cruiser.",
+    "baseUrl": ".",
+    "paths": {
+      "@domain/*": ["src/domain/*"],
+      "@application/*": ["src/application/*"],
+      "@infrastructure/*": ["src/infrastructure/*"],
+      "@presentation/*": ["src/presentation/*"],
+      "@shared/*": ["src/shared/*"]
+    }
+  }
+}

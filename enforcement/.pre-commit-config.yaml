@@ -1,0 +1,70 @@
+# Pre-commit wiring for the Pipeline Rules enforcement layer (mechanical, pre-commit tier).
+# "Hooks are feedback; CI is the authority" — these give fast local signal; the same checks
+# run (authoritatively) in ci/pipeline-rules.gitlab-ci.yml.
+#
+# Adopt: `pip install pre-commit && pre-commit install`, then copy this to repo-root
+# `.pre-commit-config.yaml` (adjust paths). A lefthook equivalent is noted at the bottom.
+
+repos:
+  # --- Formatting / whitespace / file hygiene: FMT-061/065/066/069/070/072 -------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace          # FMT-070
+      - id: end-of-file-fixer            # FMT-070
+      - id: mixed-line-ending            # FMT-069
+        args: ["--fix=lf"]
+      - id: check-merge-conflict
+      - id: detect-private-key           # FMT-049 (complements check-secrets.mjs)
+      - id: check-yaml
+      - id: check-json
+
+  # --- Local checkers + linters (run via the repo's own tooling) -----------------------
+  - repo: local
+    hooks:
+      # ARC-158, FMT-011/012/013/014/017/018/025/026/027/037/043/044/073/074/075/081/085, ARC-118
+      - id: eslint
+        name: eslint (pipeline-rules TS)
+        entry: npx eslint
+        language: system
+        types_or: [ts, tsx, javascript]
+        args: ["--max-warnings=0", "--config", "enforcement/typescript/.eslintrc.cjs"]
+
+      # ARC-002/003/004/005/010/118/135, FMT-021/022/023/024
+      - id: depcruise
+        name: dependency-cruiser (pipeline-rules layers)
+        entry: npx depcruise src --config enforcement/typescript/dependency-cruiser.config.cjs
+        language: system
+        pass_filenames: false
+        files: \.tsx?$
+
+      # FMT-067 / ARC-157 — strict typecheck (no emit)
+      - id: tsc-strict
+        name: tsc --noEmit (strict)
+        entry: npx tsc --noEmit -p tsconfig.json
+        language: system
+        pass_filenames: false
+        files: \.tsx?$
+
+      # REQ-011/013/060/065/067, FMT-031/032/033, TST-021
+      - id: traceability
+        name: requirement traceability
+        entry: node enforcement/checkers/check-traceability.mjs
+        language: system
+        pass_filenames: false
+
+      # FMT-049 (partial — regex tripwire)
+      - id: secret-scan
+        name: hard-coded secret scan
+        entry: node enforcement/checkers/check-secrets.mjs
+        language: system
+        pass_filenames: false
+
+# --- lefthook alternative (if you prefer lefthook.yml) ----------------------------------
+#   pre-commit:
+#     parallel: true
+#     commands:
+#       eslint:        { glob: "*.{ts,tsx}", run: "npx eslint --max-warnings=0 --config enforcement/typescript/.eslintrc.cjs {staged_files}" }
+#       depcruise:     { run: "npx depcruise src --config enforcement/typescript/dependency-cruiser.config.cjs" }
+#       traceability:  { run: "node enforcement/checkers/check-traceability.mjs" }
+#       secret-scan:   { run: "node enforcement/checkers/check-secrets.mjs" }
