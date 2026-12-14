@@ -1,0 +1,128 @@
+import { describe, it, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { AdvanceRun } from '../../src/application/AdvanceRun.ts';
+import { InitRun } from '../../src/application/InitRun.ts';
+import { ResolveViolation } from '../../src/application/ResolveViolation.ts';
+import { ShowStatus } from '../../src/application/ShowStatus.ts';
+import { WatchShellCommand } from '../../src/application/WatchShellCommand.ts';
+import { PipelineRefusal } from '../../src/domain/PipelineRefusal.ts';
+import { FakeWorkingTree } from '../support/FakeWorkingTree.ts';
+import { FixedClock } from '../support/FixedClock.ts';
+import { FixedGitRepository } from '../support/FixedGitRepository.ts';
+import { FixedProfileSource } from '../support/FixedProfileSource.ts';
+import { InMemorySnapshotStore } from '../support/InMemorySnapshotStore.ts';
+import { InMemoryStateStore } from '../support/InMemoryStateStore.ts';
+import { RecordingRoadmapSink } from '../support/RecordingRoadmapSink.ts';
+import { ScriptedGateRunner } from '../support/ScriptedGateRunner.ts';
+import { loadRoomModel } from '../support/roomModel.ts';
+
+function refusedWith(code: string): (error: unknown) => boolean {
+    return (error: unknown) => error instanceof PipelineRefusal && error.code === code;
+}
+
+describe('HK-FR-04 / HK-FR-05 — watching a Bash command', () => {
+    const model = loadRoomModel();
+    let store: InMemoryStateStore;
+    let git: FixedGitRepository;
+    let tree: FakeWorkingTree;
+    let snapshots: InMemorySnapshotStore;
+    let clock: FixedClock;
+    let watch: WatchShellCommand;
+
+    beforeEach(() => {
+        store = new InMemoryStateStore();
+        git = new FixedGitRepository('feature/news-feed');
+        tree = new FakeWorkingTree();
+        snapshots = new InMemorySnapshotStore();
+        clock = new FixedClock('2026-12-07T10:00:00.000Z');
+        watch = new WatchShellCommand(store, git, model, new FixedProfileSource(), tree, snapshots, clock);
+        new InitRun(store, git, model, clock, new ScriptedGateRunner(), new FixedProfileSource()).execute(null);
+    });
+
+    function run(command: string, change: () => void): ReturnType<WatchShellCommand['after']> {
+        assert.equal(watch.before('toolu_1', command), null);
+        change();
+        return watch.after('toolu_1', command);
+    }
+
+    // HK-FR-04-UNIT-TST-01 (refused before it runs, nothing recorded)
+    it('HK-FR-04-UNIT-TST-01: a human-only command is refused before it runs, with what the human should type', () => {
+        const refusal = watch.before('toolu_1', 'pipeline escape --to requirements --reason "gap"');
+        assert.match(refusal ?? '', /escape.*human/i);
+        assert.match(refusal ?? '', /own terminal/);
+        assert.equal(snapshots.saved.size, 0);
+    });
+
+    // HK-FR-05-UNIT-TST-01
+    it('HK-FR-05-UNIT-TST-01: an allowed change passes; a refused change becomes VIO-NNN in the run', () => {
+        tree.files = { 'docs/news-feed/REQUIREMENTS.md': 'a' };
+        const fine = run('echo more >> docs/news-feed/REQUIREMENTS.md', () => {
+            tree.files = { 'docs/news-feed/REQUIREMENTS.md': 'b' };
+        });
+        assert.deepEqual(fine.refused, []);
+        assert.deepEqual(fine.violations, []);
+
+        const bad = run('echo "class A {}" > src/main/A.java && rm build.gradle', () => {
+            tree.files = { 'docs/news-feed/REQUIREMENTS.md': 'b', 'src/main/A.java': 'x', 'build.gradle': 'missing' };
+        });
+        assert.deepEqual(bad.refused.map((decision) => decision.path), ['build.gradle', 'src/main/A.java']);
+        assert.deepEqual(bad.violations.map((violation) => violation.id), ['VIO-001', 'VIO-002']);
+        const stored = store.load('feature/news-feed')?.violations ?? [];
+        assert.deepEqual(stored.map((violation) => [violation.id, violation.path, violation.room, violation.status]), [
+            ['VIO-001', 'build.gradle', 'requirements', 'open'],
+            ['VIO-002', 'src/main/A.java', 'requirements', 'open'],
+        ]);
+        assert.equal(stored[0]?.command, 'echo "class A {}" > src/main/A.java && rm build.gradle');
+        assert.match(store.load('feature/news-feed')?.history.at(-1)?.event ?? '', /violation/);
+    });
+
+    // HK-FR-05-UNIT-TST-02
+    it('HK-FR-05-UNIT-TST-02: an engine-only command may change engine-owned files; anything else may not', () => {
+        tree.files = { '.pipeline/state/feature--news-feed.json': '1' };
+        const engine = run('pipeline advance', () => {
+            tree.files = { '.pipeline/state/feature--news-feed.json': '2', '.pipeline/runs/feature--news-feed/x.txt': 'r' };
+        });
+        assert.deepEqual(engine.refused, []);
+        const forged = run('pipeline status && echo {} > .pipeline/state/feature--news-feed.json', () => {
+            tree.files = { '.pipeline/state/feature--news-feed.json': '3', '.pipeline/runs/feature--news-feed/x.txt': 'r' };
+        });
+        assert.deepEqual(forged.refused.map((decision) => decision.path), ['.pipeline/state/feature--news-feed.json']);
+    });
+
+    // HK-FR-05-UNIT-TST-02 (no snapshot → can't be checked → reported, never silently passed)
+    it('HK-FR-05-UNIT-TST-02: a command whose before-snapshot is missing is reported as unchecked', () => {
+        const result = watch.after('toolu_unknown', 'echo hi');
+        assert.equal(result.unchecked, true);
+    });
+
+    // HK-FR-05-UNIT-TST-03
+    it('HK-FR-05-UNIT-TST-03: an open violation keeps advance refused until the human resolves it with a reason', () => {
+        run('touch build.gradle', () => {
+            tree.files = { 'build.gradle': '' };
+        });
+        const advance = new AdvanceRun(store, git, model, new ScriptedGateRunner(), clock, new RecordingRoadmapSink(), new FixedProfileSource());
+        advance.execute();
+        const blocked = advance.execute();
+        assert.equal(blocked.moved, false);
+        assert.match(blocked.outcomes[0]?.summary ?? '', /VIO-001/);
+        assert.deepEqual(new ShowStatus(store, git, model).execute().violations, ['VIO-001 build.gradle']);
+
+        const resolve = new ResolveViolation(store, git, model, clock);
+        assert.throws(() => resolve.execute('VIO-001', ' '), refusedWith('resolve-needs-reason'));
+        assert.throws(() => resolve.execute('VIO-009', 'x'), refusedWith('unknown-violation'));
+        const resolved = resolve.execute('VIO-001', 'build.gradle removed again');
+        assert.equal(resolved.status, 'resolved');
+        assert.throws(() => resolve.execute('VIO-001', 'again'), refusedWith('violation-already-resolved'));
+        assert.equal(advance.execute().moved, true);
+    });
+
+    // HK-FR-05-UNIT-TST-01 (no run: reported, nothing to record in)
+    it('HK-FR-05-UNIT-TST-01: with no run, a refused change is reported but there is no run to record it in', () => {
+        git.checkout('main');
+        const result = run('touch notes.md', () => {
+            tree.files = { 'notes.md': '' };
+        });
+        assert.deepEqual(result.refused.map((decision) => decision.category), ['no-work-branch']);
+        assert.deepEqual(result.violations, []);
+    });
+});
