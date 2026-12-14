@@ -1,0 +1,10 @@
+{
+  "name": "@development-pipeline-framework/engine",
+  "private": true,
+  "type": "module",
+  "description": "Pipeline engine (G1) — TypeScript run directly by Node >= 22.18, zero dependencies (FW-DEC-30).",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\""
+  }
+}

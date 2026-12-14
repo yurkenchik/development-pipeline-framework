@@ -1,0 +1,1889 @@
+{
+  "generatedFrom": [
+    "milestones/07-orchestrator/CONSTRAINTS.md",
+    "milestones/01-requirements-compliance/CONSTRAINTS.md",
+    "milestones/02-system-design/CONSTRAINTS.md",
+    "milestones/03-architecture/CONSTRAINTS.md",
+    "milestones/04-documentation-maintenance/CONSTRAINTS.md",
+    "milestones/05-testing/CONSTRAINTS.md"
+  ],
+  "constraints": [
+    {
+      "id": "RS-01",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Blocking",
+      "title": "The profile is a valid host input, with its dependencies satisfied",
+      "rules": [
+        "ISO-060",
+        "ISO-007",
+        "ISO-053"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (engine at INIT + CI) · 1 (no milestone opens on a failed run start)"
+    },
+    {
+      "id": "RS-02",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Blocking",
+      "title": "Disabling a Blocking rule has the owner's sign-off",
+      "rules": [
+        "ISO-067"
+      ],
+      "kinds": [
+        "attestation"
+      ],
+      "layer": "1 + 2"
+    },
+    {
+      "id": "RS-03",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Blocking",
+      "title": "Toggle flags exist and tell the truth",
+      "rules": [
+        "ISO-001",
+        "ISO-072"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part, backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "RS-06",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Blocking",
+      "title": "The harness hooks are installed",
+      "rules": [],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "1 (without the hooks there is no Layer 1, so the run does not open)"
+    },
+    {
+      "id": "RS-04",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Should-fix",
+      "title": "Profile hygiene: disabled is inert, default enabled, toggle set resolved and frozen at run start, re-enabling is reviewed, any rule-set or milestone runs standalone with its own reproducible gate, the configuration is a validated profile (unknown IDs fail), every disablement has a reason, thresholds are declared by the rule, toggling is not a fix",
+      "rules": [
+        "ISO-003",
+        "ISO-004",
+        "ISO-009",
+        "ISO-011",
+        "ISO-050",
+        "ISO-051",
+        "ISO-054",
+        "ISO-056",
+        "ISO-059",
+        "ISO-062",
+        "ISO-063",
+        "ISO-064",
+        "ISO-066",
+        "ISO-071"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RS-05",
+      "milestone": 0,
+      "gate": "RunStart",
+      "severity": "Hardening",
+      "title": "Hardening set (advisory): the registry is discoverable, sub-pipeline results compose, profiles are versioned, disablement is time-boxed",
+      "rules": [
+        "ISO-038",
+        "ISO-055",
+        "ISO-065",
+        "ISO-069"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-01",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "One source of truth for the requirement catalogue",
+      "rules": [
+        "REQ-093",
+        "REQ-016",
+        "REQ-007",
+        "REQ-019"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (CI) · 1 (refuse creating a second definition of an existing ID)"
+    },
+    {
+      "id": "RC-02",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "Every requirement is identified, and no ID is ever reused",
+      "rules": [
+        "REQ-011",
+        "REQ-012"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "RC-03",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "Exactly one classification",
+      "rules": [
+        "REQ-001",
+        "REQ-006",
+        "REQ-009"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "RC-04",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "Every requirement has Acceptance and Tests",
+      "rules": [
+        "REQ-022",
+        "REQ-023"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "RC-05",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "Acceptance is testable",
+      "rules": [
+        "REQ-025",
+        "REQ-028",
+        "REQ-029"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": "3/4 — backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "RC-06",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "No contradiction or open question left unresolved",
+      "rules": [
+        "REQ-047"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "RC-07",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "The human narrated the major scenarios unaided",
+      "rules": [
+        "REQ-041"
+      ],
+      "kinds": [
+        "attestation"
+      ],
+      "layer": "1 (agent cannot write it) + 2 (CI checks it exists)"
+    },
+    {
+      "id": "RC-08",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "Shared understanding is confirmed, and still current",
+      "rules": [
+        "REQ-040"
+      ],
+      "kinds": [
+        "attestation"
+      ],
+      "layer": "1 + 2"
+    },
+    {
+      "id": "RC-09",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "At least two re-validation rounds, reset on change",
+      "rules": [
+        "REQ-042",
+        "REQ-045"
+      ],
+      "kinds": [
+        "mechanical",
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "RC-10",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Blocking",
+      "title": "New scope enters as a new requirement",
+      "rules": [
+        "REQ-083"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (signal) · 3/4 (judgment)"
+    },
+    {
+      "id": "RC-11",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Each requirement is complete: owner, value, status, linked decisions, invariants, derived test IDs",
+      "rules": [
+        "REQ-004",
+        "REQ-020",
+        "REQ-024",
+        "REQ-026",
+        "REQ-030",
+        "REQ-031",
+        "TST-013"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-12",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Each requirement is well-formed: outcomes not mechanisms, one assertion, no paths/code, FR traces to a business outcome",
+      "rules": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-008",
+        "REQ-010",
+        "REQ-027",
+        "REQ-058"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-13",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Negotiation was a real stress test",
+      "rules": [
+        "REQ-033",
+        "REQ-036",
+        "REQ-038",
+        "REQ-039"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-14",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Re-validation had distinct lenses, was recorded, re-confirmed value, tracked assumptions, involved the owner",
+      "rules": [
+        "REQ-043",
+        "REQ-044",
+        "REQ-046",
+        "REQ-048",
+        "REQ-050"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-15",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Every business requirement predicts a measurable outcome with a baseline",
+      "rules": [
+        "REQ-051",
+        "REQ-052",
+        "REQ-053"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-16",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Should-fix",
+      "title": "Scope and lifecycle are explicit: decisions have their own IDs, out-of-scope stated, minimum slice named, dependencies declared, versioned append-only",
+      "rules": [
+        "REQ-014",
+        "REQ-081",
+        "REQ-085",
+        "REQ-086",
+        "REQ-088",
+        "REQ-089"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "RC-17",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "severity": "Hardening",
+      "title": "Hardening set (advisory)",
+      "rules": [
+        "REQ-005",
+        "REQ-013",
+        "REQ-021",
+        "REQ-034",
+        "REQ-035",
+        "REQ-037",
+        "REQ-049",
+        "REQ-054",
+        "REQ-055",
+        "REQ-056",
+        "REQ-057",
+        "REQ-082",
+        "REQ-084",
+        "REQ-087",
+        "REQ-090"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-01",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Blocking",
+      "title": "Design preconditions are on paper",
+      "rules": [
+        "DSN-001",
+        "DSN-002",
+        "DSN-003",
+        "DSN-004"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part, backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "SD-02",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Blocking",
+      "title": "The design is the human's",
+      "rules": [
+        "DSN-006"
+      ],
+      "kinds": [
+        "attestation"
+      ],
+      "layer": "1 (agent cannot write it) + 2 (CI checks presence and freshness)"
+    },
+    {
+      "id": "SD-03",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Blocking",
+      "title": "The design is validated, and every correction is closed",
+      "rules": [
+        "DSN-007",
+        "DSN-008",
+        "DSN-009"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 (passes recorded) · 3/4 (findings) — backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "SD-04",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Blocking",
+      "title": "A breaking contract change is designed to break compilation",
+      "rules": [
+        "ARC-138"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": "3/4 — backstopped by the human resolution (FW-DEC-06); re-checked against code at Milestone 5"
+    },
+    {
+      "id": "SD-05",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Should-fix",
+      "title": "Features have explicit boundaries, declared external dependencies, one flag each, and a documented disabled-path for their data",
+      "rules": [
+        "ISO-020",
+        "ISO-030",
+        "ISO-042",
+        "ISO-049"
+      ],
+      "kinds": [
+        "mechanical",
+        "evidence"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-06",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Should-fix",
+      "title": "The seams under test are written down before any test",
+      "rules": [
+        "TST-023"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-07",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Should-fix",
+      "title": "Modules and vendors: extract at the second consumer, a real port/adapter seam even with one vendor, routing decided at birth",
+      "rules": [
+        "ARC-136",
+        "ARC-144",
+        "ARC-149"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-08",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Should-fix",
+      "title": "Effects and events: explicit effect ordering, self-sufficient events, versioned event contracts",
+      "rules": [
+        "ARC-087",
+        "ARC-102",
+        "ARC-104"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-09",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Should-fix",
+      "title": "Inventory entries carry provenance; corrections touching layering, ports, or the model boundary are carried forward to Milestone 3",
+      "rules": [
+        "DSN-005",
+        "DSN-010"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "SD-10",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "severity": "Hardening",
+      "title": "Hardening set (advisory)",
+      "rules": [
+        "REQ-015",
+        "TST-024",
+        "TST-027",
+        "TST-064",
+        "TST-074",
+        "ISO-044"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-20",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "The architecture is recorded before code, in the template's shape",
+      "rules": [
+        "ARC-170"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": "2 · 1 (no production paths writable while the stage is Architecture)"
+    },
+    {
+      "id": "AR-21",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "The human approved the architecture, after its last change",
+      "rules": [
+        "ARC-171"
+      ],
+      "kinds": [
+        "attestation"
+      ],
+      "layer": "1 (agent cannot write it) + 2 (CI checks presence and freshness)"
+    },
+    {
+      "id": "AR-01",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Every context has the four layers, and folders reflect them",
+      "rules": [
+        "ARC-001",
+        "FMT-053"
+      ],
+      "kinds": [
+        "mechanical",
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "AR-02",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Contexts talk only through published contracts",
+      "rules": [
+        "ARC-009"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-03",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Ports are interfaces in the domain; adapters live in infrastructure",
+      "rules": [
+        "ARC-016",
+        "ARC-017",
+        "ARC-018",
+        "ARC-089",
+        "ARC-164"
+      ],
+      "kinds": [
+        "mechanical",
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "AR-04",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "All outward I/O goes through a port, in domain terms",
+      "rules": [
+        "ARC-006",
+        "ARC-021",
+        "ARC-030"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-05",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "The domain model is rich and framework-free",
+      "rules": [
+        "ARC-031",
+        "ARC-040",
+        "ARC-161",
+        "ARC-163"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-06",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Aggregates are the consistency boundary; use-cases own the transaction",
+      "rules": [
+        "ARC-061",
+        "ARC-079"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-07",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Writes and async edges are safe under retry",
+      "rules": [
+        "ARC-080",
+        "ARC-083",
+        "ARC-103",
+        "ARC-105"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "AR-08",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "One composition root decides the wiring",
+      "rules": [
+        "ARC-013",
+        "ARC-115",
+        "ARC-117",
+        "ARC-121"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-09",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Security has a place in the design",
+      "rules": [
+        "ARC-097",
+        "ARC-155"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "AR-10",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Shared modules own the model; the product owns the policy",
+      "rules": [
+        "ARC-131",
+        "ARC-132"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": "3/4 — backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "AR-11",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Blocking",
+      "title": "Vendor names stay inside their adapter",
+      "rules": [
+        "ARC-141"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 · 3/4 for the judgment part"
+    },
+    {
+      "id": "AR-12",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Context and module boundaries are clean: one context per module, ports owned by their consumer, ACL in the caller, a minimal shared kernel, mechanism shared not policy, one public entry per module, self-contained context folders",
+      "rules": [
+        "ARC-008",
+        "ARC-025",
+        "ARC-137",
+        "ARC-168",
+        "ARC-169",
+        "FMT-030",
+        "FMT-056"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-13",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Ports are well-designed: narrow role interfaces, domain-intent names, one adapter per cohesive port",
+      "rules": [
+        "ARC-019",
+        "ARC-020",
+        "ARC-022"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-14",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "The domain model is expressive: explicit total state machines, no transport methods on entities, value objects over primitives, domain services only when cross-aggregate, sub-packages created on demand",
+      "rules": [
+        "ARC-034",
+        "ARC-041",
+        "ARC-049",
+        "ARC-099",
+        "ARC-167"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-15",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Aggregates and repositories are shaped right: reference by id, one aggregate per transaction, optimistic concurrency, one repository per root, no generic repository",
+      "rules": [
+        "ARC-064",
+        "ARC-065",
+        "ARC-070",
+        "ARC-090",
+        "ARC-095"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-16",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Use-cases are focused and testable: one operation per use-case, separate read paths, application coordinates / domain decides, layers testable without I/O",
+      "rules": [
+        "ARC-014",
+        "ARC-073",
+        "ARC-081",
+        "ARC-086"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-17",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Errors and boot are designed: invariant vs workflow errors split, existence-safe authorization errors, fail-fast startup wiring",
+      "rules": [
+        "ARC-108",
+        "ARC-114",
+        "ARC-119"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-18",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Should-fix",
+      "title": "Vendor neutrality and isolation: canonical vocabulary, declared capabilities, isolatable features pass the removal test",
+      "rules": [
+        "ARC-142",
+        "ARC-145",
+        "ARC-148"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "AR-19",
+      "milestone": 3,
+      "gate": "Architecture",
+      "severity": "Hardening",
+      "title": "Aggregates are kept small (advisory)",
+      "rules": [
+        "ARC-072"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "DM-01",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "The workspace has a complete, current README",
+      "rules": [
+        "DOC-002",
+        "DOC-003"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (CI) · 1 (the agent is refused creating a fragment without adding its `## Files` row in the same change — validator to build)"
+    },
+    {
+      "id": "DM-02",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "No iteration folders or versioned copies",
+      "rules": [
+        "DOC-005"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 · 1 (write refused on such paths)"
+    },
+    {
+      "id": "DM-03",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "Decision logs are append-only",
+      "rules": [
+        "DOC-012"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (validator to build)"
+    },
+    {
+      "id": "DM-04",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "Every claim carries a provenance mark",
+      "rules": [
+        "DOC-019"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (signal) · 3/4 — backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "DM-05",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "Docs move with the work",
+      "rules": [
+        "DOC-025"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "1 (the engine will not close a milestone with fragments due) · 2 (change-set declaration check in CI — validator to build)"
+    },
+    {
+      "id": "DM-06",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Blocking",
+      "title": "As-built reconciliation before production-ready (full run only)",
+      "rules": [
+        "DOC-032"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2 (record present and complete) · 3/4 (contradictions) — backstopped by the human resolution (FW-DEC-06)"
+    },
+    {
+      "id": "DM-07",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Should-fix",
+      "title": "Workspace structure: one workspace per capability, UPPER-CASE fixed slots and kebab-case otherwise, no loose files, a metadata header on every fragment",
+      "rules": [
+        "DOC-001",
+        "DOC-004",
+        "DOC-006",
+        "DOC-007"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "DM-08",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Should-fix",
+      "title": "Each slot keeps its shape: glossary-only CONTEXT, business analysis with actors / use cases / Given-When-Then / rules / NFRs / scope, complete decision entries, indexed ADRs, owned blockers, present-tense as-built, frozen reviews",
+      "rules": [
+        "DOC-009",
+        "DOC-010",
+        "DOC-011",
+        "DOC-013",
+        "DOC-014",
+        "DOC-015",
+        "DOC-016"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "DM-09",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Should-fix",
+      "title": "Provenance quality: VERIFIED cites evidence, every other mark its source or trigger, wrong docs fixed or flagged",
+      "rules": [
+        "DOC-020",
+        "DOC-021",
+        "DOC-022"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "DM-10",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Should-fix",
+      "title": "Currency: read before write, lines not files, a History line per change, current last-updated dates, README agrees with fragments, code citations resolve, superseded docs archived with a tombstone, a routing pass at task end, one declared docs home",
+      "rules": [
+        "DOC-024",
+        "DOC-026",
+        "DOC-027",
+        "DOC-028",
+        "DOC-029",
+        "DOC-030",
+        "DOC-031",
+        "DOC-034",
+        "DOC-036"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "DM-11",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "severity": "Hardening",
+      "title": "Hardening set (advisory): ticket IDs out of filenames, ROADMAP only for programs, one concern per fragment, standing warnings for known gaps, periodic drift sweep, knowledge kept apart from machinery",
+      "rules": [
+        "DOC-008",
+        "DOC-017",
+        "DOC-018",
+        "DOC-023",
+        "DOC-033",
+        "DOC-035"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-01",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Blue: a wrapper exists for every requirement before its implementation, and quotes its test ID",
+      "rules": [
+        "TST-002",
+        "TST-009"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "1 (Blue allows test paths only) · 2 (engine trace scan for the ID; git order — a production file may not annotate the requirement in a commit before, or the same as, its first wrapper)"
+    },
+    {
+      "id": "TS-02",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Red: a recorded failing run precedes any production change for the requirement",
+      "rules": [
+        "TST-001",
+        "TST-003",
+        "TST-010",
+        "TST-011"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "1 (no production writes until the slice state is Green, which only a captured red run sets; the agent cannot write `repro-impossible.md`) · 2 (CI checks the test-commit-before-production-commit order and the presence of `repro-impossible.md` where claimed — G7). Run records are local, so CI cannot re-prove the red run itself."
+    },
+    {
+      "id": "TS-03",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Green: the same wrapper recorded passing, with the whole suite green",
+      "rules": [
+        "TST-006",
+        "TST-007",
+        "TST-067"
+      ],
+      "kinds": [
+        "evidence"
+      ],
+      "layer": "1 (Green exits only on a captured all-green run) · 2 (pre-push hook runs the suite; CI re-runs it as the authority)"
+    },
+    {
+      "id": "TS-04",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Alignment only on green, and coverage never shrinks",
+      "rules": [
+        "TST-070",
+        "TST-082",
+        "REQ-080"
+      ],
+      "kinds": [
+        "mechanical",
+        "evidence",
+        "judgment"
+      ],
+      "layer": "1 (Alignment entered only from green; the engine records each pass's start run, coverage set before and after, and end run) · 2 (coverage-set diff)"
+    },
+    {
+      "id": "TS-05",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "No skipped, focused, or failing tests reach the branch",
+      "rules": [
+        "TST-087",
+        "TST-091",
+        "FMT-076",
+        "FMT-090"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (engine marker scan; CI is the authority on every committed state)"
+    },
+    {
+      "id": "TS-06",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "The suite is a trustworthy signal: isolated, repeatable, independent",
+      "rules": [
+        "TST-047",
+        "TST-084"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (the host's randomised + repeated run, through `pipeline.profile` §7, OP-V1)"
+    },
+    {
+      "id": "TS-07",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Every test and every implementing code block carries its requirement ID; the forward trace is complete",
+      "rules": [
+        "REQ-060",
+        "REQ-061",
+        "REQ-062",
+        "REQ-070",
+        "TST-012",
+        "TST-015",
+        "FMT-031",
+        "FMT-033"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (traceability checker — holds REQ-060, FMT-031, FMT-033; extend it to the rest)"
+    },
+    {
+      "id": "TS-08",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "No orphans, and requirement changes propagate",
+      "rules": [
+        "REQ-017",
+        "REQ-018",
+        "REQ-091"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 (engine trace scan — reverse trace; git diff against the base)"
+    },
+    {
+      "id": "TS-09",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Upstream gates happened first, and a red gate stops the run",
+      "rules": [
+        "REQ-032",
+        "REQ-077",
+        "REQ-079"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "1 (engine refuses to open Milestone 5 before the upstream gates) · 2 (the engine reads its gate history against the first production commit; CI replaying it is G7)"
+    },
+    {
+      "id": "TS-10",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "The 95% bar, measured as traceable completeness",
+      "rules": [
+        "REQ-071",
+        "REQ-072",
+        "REQ-076",
+        "TST-079"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (engine trace scan)"
+    },
+    {
+      "id": "TS-11",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "No unaddressed technical debt",
+      "rules": [
+        "REQ-073"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": "2"
+    },
+    {
+      "id": "TS-12",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Tests sit at agreed seams and mock only at system boundaries",
+      "rules": [
+        "TST-022",
+        "TST-025",
+        "TST-032",
+        "TST-033",
+        "TST-039"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (the host's network-blocked test run, through `pipeline.profile` §7, OP-V1) · 3/4 for the rest"
+    },
+    {
+      "id": "TS-13",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "No banned anti-patterns; assertions are independent and cover failure paths",
+      "rules": [
+        "TST-042",
+        "TST-043",
+        "TST-044",
+        "TST-045",
+        "TST-052",
+        "TST-057"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (signals) · 3/4"
+    },
+    {
+      "id": "TS-14",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "The dependency rule, enforced on code",
+      "rules": [
+        "ARC-002",
+        "ARC-003",
+        "ARC-004",
+        "ARC-005",
+        "ARC-010",
+        "ARC-029",
+        "ARC-048",
+        "ARC-075",
+        "ARC-085",
+        "ARC-118",
+        "ARC-135",
+        "FMT-021",
+        "FMT-023",
+        "FMT-024"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 — the host's tools, through `pipeline.profile` §7 (OP-V1): dependency-cruiser (TS: ARC-002/003/004/005/010/118/135, FMT-021/023/024) · ArchUnit (Java: ARC-002/003/004/005/010) · the host adds ARC-029, ARC-048, ARC-075, ARC-085 · 1 (import check on write)"
+    },
+    {
+      "id": "TS-15",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Safety-critical code rules",
+      "rules": [
+        "ARC-056",
+        "ARC-112",
+        "ARC-113",
+        "ARC-123",
+        "ARC-127",
+        "FMT-049",
+        "FMT-081"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": "2 — the host's tools, through `pipeline.profile` §7 (OP-V1): secret scan (FMT-049) · ESLint (FMT-081) · the host adds ARC-056, ARC-112, ARC-113, ARC-123, ARC-127"
+    },
+    {
+      "id": "TS-16",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Domain model integrity",
+      "rules": [
+        "ARC-032",
+        "ARC-033",
+        "ARC-035",
+        "ARC-037",
+        "ARC-039",
+        "ARC-044",
+        "ARC-050",
+        "ARC-051",
+        "ARC-055",
+        "ARC-062",
+        "ARC-063",
+        "ARC-069",
+        "ARC-071"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": "3/4"
+    },
+    {
+      "id": "TS-17",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Application, repository, composition and presentation boundaries",
+      "rules": [
+        "ARC-007",
+        "ARC-026",
+        "ARC-074",
+        "ARC-077",
+        "ARC-091",
+        "ARC-093",
+        "ARC-094",
+        "ARC-116",
+        "ARC-133",
+        "ARC-143",
+        "ARC-151",
+        "ARC-152"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": "3/4"
+    },
+    {
+      "id": "TS-18",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Blocking",
+      "title": "Features toggle cleanly and are removable",
+      "rules": [
+        "ISO-002",
+        "ISO-005",
+        "ISO-006",
+        "ISO-008",
+        "ISO-012",
+        "ISO-013",
+        "ISO-014",
+        "ISO-016",
+        "ISO-017",
+        "ISO-023",
+        "ISO-028",
+        "ISO-035",
+        "ISO-043",
+        "ISO-061",
+        "ISO-068"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": "2 (the host's removal test, through `pipeline.profile` §7, OP-V1) · 3/4"
+    },
+    {
+      "id": "TS-19",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Requirement trace hygiene: backward trace, canonical IDs, many-sites recorded, deletions clean up, doc updated before done",
+      "rules": [
+        "REQ-063",
+        "REQ-064",
+        "REQ-065",
+        "REQ-066",
+        "REQ-068",
+        "REQ-092",
+        "REQ-094"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-20",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Coverage is reported as a current map; the uncovered remainder is named; the gate result is recorded",
+      "rules": [
+        "REQ-074",
+        "REQ-075",
+        "REQ-078",
+        "TST-075",
+        "TST-076",
+        "TST-080",
+        "TST-081"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-21",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Blue-green-red discipline: minimum green, one slice per cycle, vertical slices mapped to a requirement, no batch-written tests, spikes thrown away",
+      "rules": [
+        "TST-004",
+        "TST-005",
+        "TST-008",
+        "TST-061",
+        "TST-062",
+        "TST-065",
+        "TST-066",
+        "TST-068"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-22",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Alignment pass stays outside the loop and keeps assertions at full strength",
+      "rules": [
+        "TST-069",
+        "TST-071",
+        "TST-072"
+      ],
+      "kinds": [
+        "evidence",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-23",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Tests are the executable specification: behavioural names, one requirement each, right level, retired with their requirement",
+      "rules": [
+        "TST-014",
+        "TST-016",
+        "TST-018",
+        "TST-019",
+        "TST-020"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-24",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Seams and mocking quality: verify through the seam at the right altitude, inject time and randomness, contract tests for externals, mocks match the real contract",
+      "rules": [
+        "TST-026",
+        "TST-029",
+        "TST-030",
+        "TST-031",
+        "TST-034",
+        "TST-035",
+        "TST-036",
+        "TST-038",
+        "TST-040",
+        "TST-041"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-25",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Test anti-patterns and assertion quality: no conditionals, shared state, over-mocking, snapshot substitutes, sleeps; observable, deterministic, boundary-value assertions",
+      "rules": [
+        "TST-046",
+        "TST-048",
+        "TST-049",
+        "TST-050",
+        "TST-051",
+        "TST-053",
+        "TST-054",
+        "TST-056",
+        "TST-059"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-26",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Suite hygiene: fast by default, flaky tests quarantined and fixed, CI is the authority",
+      "rules": [
+        "TST-083",
+        "TST-088",
+        "TST-090"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-27",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Mechanical architecture conventions",
+      "rules": [
+        "ARC-011",
+        "ARC-012",
+        "ARC-015",
+        "ARC-059",
+        "ARC-060",
+        "ARC-124",
+        "ARC-157",
+        "ARC-158",
+        "ARC-160",
+        "ARC-162"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-28",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Architecture quality by judgment: ports, entities, value objects, aggregates, use-cases, repositories, events, errors, composition, purity, modules, strategies, presentation, framework idioms",
+      "rules": [
+        "ARC-023",
+        "ARC-024",
+        "ARC-027",
+        "ARC-028",
+        "ARC-036",
+        "ARC-038",
+        "ARC-042",
+        "ARC-043",
+        "ARC-045",
+        "ARC-046",
+        "ARC-047",
+        "ARC-052",
+        "ARC-053",
+        "ARC-054",
+        "ARC-057",
+        "ARC-058",
+        "ARC-066",
+        "ARC-067",
+        "ARC-068",
+        "ARC-076",
+        "ARC-078",
+        "ARC-082",
+        "ARC-084",
+        "ARC-088",
+        "ARC-092",
+        "ARC-096",
+        "ARC-098",
+        "ARC-100",
+        "ARC-101",
+        "ARC-106",
+        "ARC-107",
+        "ARC-109",
+        "ARC-110",
+        "ARC-111",
+        "ARC-120",
+        "ARC-122",
+        "ARC-125",
+        "ARC-126",
+        "ARC-128",
+        "ARC-129",
+        "ARC-134",
+        "ARC-139",
+        "ARC-140",
+        "ARC-146",
+        "ARC-147",
+        "ARC-150",
+        "ARC-153",
+        "ARC-154",
+        "ARC-156",
+        "ARC-159",
+        "ARC-165",
+        "ARC-166"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-29",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Mechanical formatting and hygiene",
+      "rules": [
+        "FMT-001",
+        "FMT-002",
+        "FMT-009",
+        "FMT-010",
+        "FMT-011",
+        "FMT-012",
+        "FMT-014",
+        "FMT-017",
+        "FMT-022",
+        "FMT-026",
+        "FMT-029",
+        "FMT-032",
+        "FMT-037",
+        "FMT-043",
+        "FMT-044",
+        "FMT-054",
+        "FMT-059",
+        "FMT-061",
+        "FMT-063",
+        "FMT-064",
+        "FMT-066",
+        "FMT-067",
+        "FMT-068",
+        "FMT-072",
+        "FMT-073",
+        "FMT-074",
+        "FMT-075",
+        "FMT-077",
+        "FMT-082",
+        "FMT-091",
+        "FMT-092",
+        "FMT-094"
+      ],
+      "kinds": [
+        "mechanical"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-30",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Formatting and naming by judgment",
+      "rules": [
+        "FMT-003",
+        "FMT-007",
+        "FMT-008",
+        "FMT-015",
+        "FMT-016",
+        "FMT-020",
+        "FMT-035",
+        "FMT-036",
+        "FMT-038",
+        "FMT-039",
+        "FMT-042",
+        "FMT-045",
+        "FMT-046",
+        "FMT-047",
+        "FMT-048",
+        "FMT-050",
+        "FMT-052",
+        "FMT-058",
+        "FMT-071",
+        "FMT-078",
+        "FMT-080",
+        "FMT-083",
+        "FMT-089",
+        "FMT-093"
+      ],
+      "kinds": [
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-31",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Should-fix",
+      "title": "Feature isolation quality: declarative single composition, runnable removal test, self-declaring registries, owned vertical slices, auditable effective ruleset",
+      "rules": [
+        "ISO-010",
+        "ISO-015",
+        "ISO-018",
+        "ISO-019",
+        "ISO-021",
+        "ISO-022",
+        "ISO-024",
+        "ISO-025",
+        "ISO-026",
+        "ISO-027",
+        "ISO-031",
+        "ISO-032",
+        "ISO-033",
+        "ISO-034",
+        "ISO-036",
+        "ISO-037",
+        "ISO-039",
+        "ISO-040",
+        "ISO-041",
+        "ISO-045",
+        "ISO-048",
+        "ISO-052",
+        "ISO-058",
+        "ISO-070"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    },
+    {
+      "id": "TS-32",
+      "milestone": 5,
+      "gate": "Testing",
+      "severity": "Hardening",
+      "title": "Hardening set (advisory)",
+      "rules": [
+        "REQ-067",
+        "REQ-069",
+        "ARC-130",
+        "TST-017",
+        "TST-021",
+        "TST-028",
+        "TST-037",
+        "TST-055",
+        "TST-058",
+        "TST-060",
+        "TST-063",
+        "TST-073",
+        "TST-077",
+        "TST-078",
+        "TST-085",
+        "TST-086",
+        "TST-089",
+        "TST-092",
+        "TST-093",
+        "FMT-004",
+        "FMT-005",
+        "FMT-006",
+        "FMT-013",
+        "FMT-018",
+        "FMT-019",
+        "FMT-025",
+        "FMT-027",
+        "FMT-028",
+        "FMT-034",
+        "FMT-040",
+        "FMT-041",
+        "FMT-051",
+        "FMT-055",
+        "FMT-057",
+        "FMT-060",
+        "FMT-062",
+        "FMT-065",
+        "FMT-069",
+        "FMT-070",
+        "FMT-079",
+        "FMT-084",
+        "FMT-085",
+        "FMT-086",
+        "FMT-087",
+        "FMT-088",
+        "ISO-029",
+        "ISO-046",
+        "ISO-047"
+      ],
+      "kinds": [
+        "mechanical",
+        "judgment"
+      ],
+      "layer": ""
+    }
+  ]
+}

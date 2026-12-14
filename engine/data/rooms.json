@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "$comment": "ENG-FR-03 — the one room model. Source for the engine, the G2 hooks and CI. Spec: milestones/07-orchestrator/ROOMS.md (§1 rooms, §2 write table). Decisions: FW-DEC-25, FW-DEC-26, FW-DEC-31, FW-DEC-32.",
+  "rooms": {
+    "requirements": {
+      "kind": "room",
+      "title": "Requirements",
+      "milestone": 1,
+      "gate": "RequirementsCompliance",
+      "brief": "milestones/07-orchestrator/rooms/requirements.md",
+      "evidenceStage": "requirements-compliance"
+    },
+    "design": {
+      "kind": "room",
+      "title": "Design",
+      "milestone": 2,
+      "gate": "SystemDesign",
+      "brief": "milestones/07-orchestrator/rooms/design.md",
+      "evidenceStage": "system-design"
+    },
+    "architecture": {
+      "kind": "room",
+      "title": "Architecture",
+      "milestone": 3,
+      "gate": "Architecture",
+      "brief": "milestones/07-orchestrator/rooms/architecture.md",
+      "evidenceStage": "architecture"
+    },
+    "testing": {
+      "kind": "room",
+      "title": "Testing",
+      "milestone": 5,
+      "gate": "Testing",
+      "brief": "milestones/07-orchestrator/rooms/testing.md",
+      "modes": [
+        "blue",
+        "red",
+        "green",
+        "alignment"
+      ],
+      "defaultMode": "blue",
+      "evidenceStage": "testing"
+    },
+    "final": {
+      "kind": "pass",
+      "title": "Final check",
+      "milestone": 6,
+      "gate": "PipelineRules",
+      "brief": null,
+      "evidenceStage": "pipeline-rules"
+    }
+  },
+  "passes": {
+    "runStart": {
+      "title": "Run start",
+      "milestone": 0,
+      "gate": "RunStart",
+      "evidenceStage": "run-start",
+      "$comment": "milestone 0 = the rules whose earliest_milestone is 0 (FW-DEC-14); their constraints live in milestones/07-orchestrator/CONSTRAINTS.md"
+    },
+    "documentation": {
+      "title": "Documentation",
+      "milestone": 4,
+      "gate": "DocumentationMaintenance",
+      "brief": "milestones/07-orchestrator/rooms/documentation.md",
+      "fullAfter": "testing",
+      "evidenceStage": "documentation-maintenance"
+    }
+  },
+  "protectedBranches": [
+    "main",
+    "development"
+  ],
+  "branchTypes": {
+    "feature": {
+      "prefix": "feature/",
+      "ladder": [
+        "requirements",
+        "design",
+        "architecture",
+        "testing",
+        "final"
+      ],
+      "entryMode": null
+    },
+    "improvement": {
+      "prefix": "improvement/",
+      "ladder": [
+        "requirements",
+        "design",
+        "architecture",
+        "testing",
+        "final"
+      ],
+      "entryMode": null
+    },
+    "fix": {
+      "prefix": "fix/",
+      "ladder": [
+        "testing",
+        "final"
+      ],
+      "entryMode": "red"
+    },
+    "test": {
+      "prefix": "test/",
+      "ladder": [
+        "testing",
+        "final"
+      ],
+      "entryMode": "blue",
+      "productionWrites": false
+    },
+    "analysis": {
+      "prefix": "analysis/",
+      "ladder": [
+        "requirements",
+        "design",
+        "final"
+      ],
+      "entryMode": null
+    },
+    "infra": {
+      "prefix": "infra/",
+      "ladder": [
+        "architecture",
+        "final"
+      ],
+      "entryMode": null
+    }
+  },
+  "writeTable": {
+    "$comment": "ENG-FR-09 — ROOMS.md §2. test / production paths come from pipeline.profile §1; 'other' is everything else outside the docs home and .pipeline/. A path matching a test glob is a test path even if a production glob also matches.",
+    "requirements": {
+      "test": false,
+      "production": false,
+      "other": false
+    },
+    "design": {
+      "test": false,
+      "production": false,
+      "other": false
+    },
+    "architecture": {
+      "test": false,
+      "production": true,
+      "other": true,
+      "note": "production paths for the skeleton only (folders, port interfaces, composition root, no behaviour) — judged at the gate (AR-*), not here"
+    },
+    "testing:blue": {
+      "test": true,
+      "production": false,
+      "other": false
+    },
+    "testing:red": {
+      "test": true,
+      "production": false,
+      "other": false
+    },
+    "testing:green": {
+      "test": false,
+      "production": true,
+      "other": true,
+      "note": "any change to a test of the slice sends it back to Blue (FW-DEC-15)"
+    },
+    "testing:alignment": {
+      "test": true,
+      "production": true,
+      "other": true
+    },
+    "final": {
+      "test": false,
+      "production": false,
+      "other": false
+    }
+  },
+  "fragments": {
+    "$comment": "ENG-FR-09 — documentation fragments under the profile's docs home and the room that writes them (Milestone 4 CONSTRAINTS §2). An earlier room's fragments are frozen (FW-DEC-26); a later room's are not writable yet.",
+    "owners": {
+      "BUSINESS_ANALYSIS.md": [
+        "requirements"
+      ],
+      "REQUIREMENTS.md": [
+        "requirements"
+      ],
+      "CONTEXT.md": [
+        "requirements"
+      ],
+      "core-design.md": [
+        "design"
+      ],
+      "system-design.md": [
+        "design"
+      ],
+      "happy-path.md": [
+        "design"
+      ],
+      "adr/": [
+        "design",
+        "architecture"
+      ],
+      "ARCHITECTURE.md": [
+        "architecture"
+      ],
+      "implementation-plan.md": [
+        "testing"
+      ],
+      "AS-BUILT.md": [
+        "testing"
+      ]
+    },
+    "alwaysWritable": [
+      "DECISIONS.md",
+      "BLOCKERS.md",
+      "README.md"
+    ],
+    "due": {
+      "$comment": "VAL-FR-05 · DM-05 — Milestone 4 CONSTRAINTS §2: what each room must leave, created or changed since it opened. 'A|B' = either.",
+      "requirements": [
+        "BUSINESS_ANALYSIS.md",
+        "REQUIREMENTS.md",
+        "CONTEXT.md",
+        "BLOCKERS.md",
+        "DECISIONS.md",
+        "README.md"
+      ],
+      "design": [
+        "system-design.md",
+        "core-design.md",
+        "happy-path.md",
+        "DECISIONS.md",
+        "README.md"
+      ],
+      "architecture": [
+        "ARCHITECTURE.md",
+        "DECISIONS.md|adr/",
+        "README.md"
+      ],
+      "testing": [
+        "implementation-plan.md",
+        "AS-BUILT.md",
+        "REQUIREMENTS.md",
+        "README.md"
+      ]
+    },
+    "exceptions": [
+      {
+        "fragment": "REQUIREMENTS.md",
+        "room": "testing",
+        "note": "status and coverage columns only — CI checks that nothing else in the file changed"
+      }
+    ]
+  },
+  "alwaysWritable": {
+    "$comment": "ROOMS.md §2 — writable in every room.",
+    "paths": [
+      "pipeline.profile"
+    ],
+    "currentRoomEvidence": true
+  },
+  "neverWritable": {
+    "$comment": "ROOMS.md §2 — engine or human only, never the agent.",
+    "globs": [
+      ".pipeline/state/**",
+      ".pipeline/attestations/**",
+      ".pipeline/runs/**",
+      ".pipeline/evidence/*/testing/runs/**",
+      ".pipeline/evidence/*/testing/coverage-map.json",
+      ".claude/settings.json",
+      ".claude/settings.local.json",
+      ".pipeline/bin/**",
+      ".pipeline/framework.lock",
+      ".githooks/**"
+    ]
+  }
+}
