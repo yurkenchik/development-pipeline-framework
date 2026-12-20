@@ -24,6 +24,8 @@ export class TraceScanner {
     private readonly root: string;
     private readonly profile: PipelineProfile;
     public readonly defined: ReadonlyMap<string, string>;
+    // Retired requirements stay defined (a tag naming one is no orphan) but need no coverage.
+    public readonly retired: ReadonlySet<string>;
     public readonly codes: ReadonlySet<string>;
 
     public constructor(root: string, profile: PipelineProfile) {
@@ -31,6 +33,7 @@ export class TraceScanner {
         this.profile = profile;
         const defined = new Map<string, string>();
         const codes = new Set<string>();
+        const retired = new Set<string>();
         for (const path of new DocsFinder().find(root, profile.docsHome, 'REQUIREMENTS.md')) {
             const doc = RequirementsDocument.parse(readFileSync(path, 'utf8'));
             if (doc.featureCode.length > 0) {
@@ -38,10 +41,14 @@ export class TraceScanner {
             }
             for (const requirement of doc.requirements) {
                 defined.set(requirement.id, relative(root, path));
+                if (requirement.retired !== null) {
+                    retired.add(requirement.id);
+                }
                 codes.add(requirement.code);
             }
         }
         this.defined = defined;
+        this.retired = retired;
         this.codes = codes;
     }
 
@@ -77,7 +84,7 @@ export class TraceScanner {
     public coverage(): CoverageScan {
         const tests = this.testHits().filter((hit) => hit.testId !== null);
         const code = this.codeHits();
-        const requirements = [...this.defined.keys()].sort().map((id) => ({
+        const requirements = [...this.defined.keys()].filter((id) => !this.retired.has(id)).sort().map((id) => ({
             id,
             tests: [...new Set(tests.filter((hit) => hit.id === id).map((hit) => hit.testId ?? ''))].sort(),
             code: [...new Set(code.filter((hit) => hit.id === id).map((hit) => `${hit.path}:${hit.line}`))].sort(),

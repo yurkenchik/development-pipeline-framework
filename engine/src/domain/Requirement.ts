@@ -11,4 +11,7 @@ export interface Requirement {
     readonly testIds: ReadonlyArray<string>;
     // The block's text without its Re-validation line: what a round re-validates (RC-09).
     readonly body: string;
+    // A retired requirement (`- **Retired:** superseded by X · merged into X · deferred — why · dropped — why`): it keeps
+    // its block and ID (append-only), but no longer needs rounds, acceptance, tests or coverage. null when active.
+    readonly retired: string | null;
 }

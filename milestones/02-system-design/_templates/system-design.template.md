@@ -9,6 +9,9 @@
 
 | Component | Responsibility (one sentence, no "and") | Design approach | New / changed / reused | Provenance |
 |-----------|------------------------------------------|-----------------|------------------------|------------|
+<!-- SD-01 reads the approach cell by substring against: layered · hexagonal · event-driven · request/response · pipeline ·
+     state-machine · batch · crud. Keep one of those words in it — "DDD" alone is a modelling style, not an approach, and fails. -->
+
 | {{component}} | {{…}} | {{one of: Layered / hexagonal (DDD) · Event-driven / async · Request/response (synchronous) · Pipeline / staged · State-machine-centric · Batch / scheduled · CRUD / thin — see [system-design-approaches](../guides/system-design-approaches.md)}} | {{new}} | {{OWNER-STATED}} |
 
 ## 2. Boundaries, dependencies and features — SD-01, SD-05
@@ -39,6 +42,9 @@
 
 ## 4. Invariants and their guardians — SD-01
 
+<!-- SD-01: each guardian is a component name exactly as written in §1. A rule two components guard together names both:
+     `A + B`, `A, B` or `A and B`. -->
+
 | Invariant | Guardian (a component in §1) | Held on every path because | Provenance |
 |-----------|------------------------------|----------------------------|------------|
 | {{invariant}} | {{component}} | {{…}} | {{OWNER-STATED}} |
@@ -46,6 +52,8 @@
 ## 5. Effects and events — SD-08
 
 **Effect order** (ARC-087 — one row per effect of a multi-effect use-case, in order)
+
+<!-- SD-08: number each use-case's effects from 1 (1, 2, 3 …) and spell the use-case name identically on every one of its rows. -->
 
 | # | Use-case | Effect | Failure semantics if the next step crashes |
 |---|----------|--------|--------------------------------------------|
@@ -80,5 +88,7 @@ Shaped by [patterns-and-components-inventory](../guides/patterns-and-components-
 | {{persistence}} | {{repository port + adapter}} | `{{path}}` | {{VERIFIED}} |
 
 ## 8. Carried forward to Architecture — SD-09
+
+<!-- SD-03 / SD-09 look for the bold line below verbatim — keep its wording; write "none" when there is nothing to carry. -->
 
 - **Corrections touching layering, ports, or the model boundary** (DSN-010): {{each, as an obligation for Milestone 3 — or "none"}}

@@ -52,10 +52,12 @@ export class DesignEvaluators {
         }
         const names = new Set(components.map((row) => row.cells[0] ?? ''));
         for (const row of doc.rows(4)) {
-            const guardian = row.cells[1] ?? '';
-            if (guardian.length === 0) {
+            // G1 — a rule two components guard together names both: "A + B", "A, B" or "A and B".
+            const guardians = (row.cells[1] ?? '').split(/\s*(?:\+|,|\band\b)\s*/).map((name) => name.trim()).filter((name) => name.length > 0);
+            if (guardians.length === 0) {
                 problems.push(`invariant "${row.cells[0]}" names no guardian`);
-            } else if (!names.has(guardian)) {
+            }
+            for (const guardian of guardians.filter((name) => !names.has(name))) {
                 problems.push(`invariant "${row.cells[0]}" is guarded by ${guardian}, which is not a component in §1`);
             }
         }

@@ -1,5 +1,5 @@
 > **Status:** template — copy into the host project's docs; do not edit in place.
-> **Last updated at:** 2026-09-08 · Produced by Milestone 1. Placement decided by the [Orchestrator](../../07-orchestrator/README.md).
+> **Last updated at:** 2026-12-20 · Produced by Milestone 1. Placement decided by the [Orchestrator](../../07-orchestrator/README.md).
 
 # {{Feature Name}} — Requirements
 
@@ -17,6 +17,17 @@
 ---
 
 ## 1. Business Requirements (`{{FEAT}}-BR-NN`)
+
+<!-- What the gate reads here (keep these shapes):
+     - Every `###` heading in §1 and §2 is a requirement: `### {{FEAT}}-BR-NN: title` (RC-02). No other subsection headings.
+     - Fields are `- **Name:** value` lines. A value may continue on indented lines below it, e.g. a Given / When / Then list
+       under `- **Acceptance:**` (RC-04).
+     - Every decision ID in `Linked to` must also be a row in §3 (RC-16).
+     - Rounds count only when the `Re-validation` line changes in a LATER commit than the requirement's text: commit the
+       text first, then the marks (RC-09). An edit to the text after that resets the rounds until re-validated.
+     - Never delete a block (RC-16, append-only). To take a requirement out of force, add
+       `- **Retired:** superseded by {{FEAT}}-BR-NN` · `merged into {{FEAT}}-BR-NN` · `deferred — why` · `dropped — why`.
+       A retired block needs no rounds, acceptance, tests, ledger row or coverage; its ID is never reused. -->
 
 ### {{FEAT}}-BR-01: {{short title}}
 {{Prose: what value, for which actor. Survives a rewrite of the system.}}

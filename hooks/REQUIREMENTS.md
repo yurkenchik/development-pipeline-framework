@@ -69,16 +69,18 @@ Any engine exception, unparseable stdin, or a write tool with no path → exit 2
 
 ### HK-FR-04: Human-only commands are refused from Bash
 A Bash command that invokes the engine with `escape` or `resolve` is denied, whatever the spelling (`node …/cli.ts`, `pipeline`, env prefixes, `&&` chains, `sh -c`). The reason names the command the human should type themselves (in their own terminal).
-- **Tests:** `HK-FR-04-UNIT-TST-01` (spellings), `HK-FR-04-UNIT-TST-02` (allowed commands pass: `status`, `advance`, `park`, `judge`, `gate`, `slice start`, `test`, `align`, `can-write`)
+A heredoc's body is text, not a command (a file being written that mentions these words is not a call), unless the heredoc feeds a shell (`bash`, `sh`, `eval`, `source`, …).
+- **Tests:** `HK-FR-04-UNIT-TST-01` (spellings), `HK-FR-04-UNIT-TST-02` (allowed commands pass: `status`, `advance`, `park`, `judge`, `gate`, `slice start`, `test`, `align`, `can-write`), `HK-FR-04-UNIT-TST-03` (heredoc bodies)
 
 ### HK-FR-05: Bash writes are caught by diff (**OP-H2**)
-Before a Bash call, the hook records a snapshot of the working tree: `git status --porcelain -z --untracked-files=all` plus size and mtime of each listed path, and a hash of every file under `.pipeline/state`, `.pipeline/attestations` and `.pipeline/runs`. After the call, `pipeline hook post-tool-use` compares. Each changed path is asked `can-write`. Changes made by an allowed engine command to engine-owned paths are expected.
+Before a Bash call, the hook records a snapshot of the working tree: `git status --porcelain -z --untracked-files=all` plus size and mtime of each listed path, and a hash of every file under `.pipeline/state`, `.pipeline/attestations` and `.pipeline/runs`. After the call, `pipeline hook post-tool-use` compares. Each changed path is asked `can-write`. Changes made by an allowed engine command to engine-owned paths are expected. A command is read as an engine call when every part of it, split on `;` `|` `&` `&&` `||` outside quotes, is an agent engine command or a read-only filter, with no file redirection (`2>&1` and `>/dev/null` write no file) and no command substitution; when it is not, the violation says why.
+When the command moved HEAD (checkout, switch, merge, pull), a changed path whose content now equals the new HEAD's was written by git, not the agent, and is not charged; what the new commits contain is judged per commit by `CommitRooms` (pre-push, CI).
 Each refused change:
 1. becomes `VIO-NNN · date · path · room · command` in the run state and history;
 2. is reported to the agent (`decision: block` with the list and the reasons);
-3. keeps `advance` refused while open. Only the human settles it: `pipeline resolve VIO-NNN --as passed --reason "<text>"` after restoring or accepting the change.
+3. keeps `advance` refused while open. Only the human settles it: `pipeline resolve VIO-NNN --as passed --reason "<text>"` after restoring or accepting the change. Several at once share one reason: list them or give a range (`VIO-036..VIO-113`); all are resolved or none.
 The hook never reverts a file.
-- **Tests:** `HK-FR-05-UNIT-TST-01` (diff), `HK-FR-05-UNIT-TST-02` (engine's own writes expected), `HK-FR-05-UNIT-TST-03` (open violation blocks advance), `HK-FR-05-E2E-TST-01`
+- **Tests:** `HK-FR-05-UNIT-TST-01` (diff), `HK-FR-05-UNIT-TST-02` (engine's own writes expected), `HK-FR-05-UNIT-TST-03` (open violation blocks advance), `HK-FR-05-UNIT-TST-05` (a HEAD move is not charged), `HK-FR-05-UNIT-TST-06` / `-07` (engine-call reading and its reason), `HK-FR-05-INT-TST-01`, `G3-UNIT-TST-02` (several at once), `HK-FR-05-E2E-TST-01`
 
 ### Slice H3 — Room awareness and drift
 

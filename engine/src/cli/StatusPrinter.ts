@@ -19,6 +19,9 @@ export class StatusPrinter {
         lines.push(`Open: ${view.open.length === 0 ? 'none' : view.open.join(', ')}`);
         lines.push(`Violations: ${view.violations.length === 0 ? 'none' : `${view.violations.join(', ')} — the human resolves them before advance`}`);
         lines.push(`Drift flags: ${view.drift}`);
+        if (view.due.length > 0) {
+            lines.push(`Due for this room's documentation pass: ${view.due.join(', ')}`);
+        }
         const gate = view.lastGate;
         const where = gate === null ? '' : gate.kind === 'runStart' ? 'Run start' : `${this.model.title(gate.room)} · ${gate.kind}`;
         lines.push(gate === null ? 'Last gate: none yet' : `Last gate: ${where} · ${gate.verdict} · ${gate.at.slice(0, 10)}`);

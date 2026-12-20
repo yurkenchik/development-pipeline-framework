@@ -44,6 +44,7 @@ describe('ENG-FR-06 — status gives the re-entry banner', () => {
             'Open: none',
             'Violations: none',
             'Drift flags: 0',
+            "Due for this room's documentation pass: BUSINESS_ANALYSIS.md, REQUIREMENTS.md, CONTEXT.md, BLOCKERS.md, DECISIONS.md, README.md",
             'Last gate: Design · documentation · GatePassed · 2026-11-16',
         ].join('\n'));
     });
@@ -53,7 +54,7 @@ describe('ENG-FR-06 — status gives the re-entry banner', () => {
         const view = status.execute();
         assert.deepEqual(Object.keys(view), [
             'branch', 'branchType', 'ladder', 'room', 'mode', 'slice', 'roomEnteredAt',
-            'completed', 'opened', 'pendingReturn', 'parked', 'open', 'lastGate', 'violations', 'drift',
+            'completed', 'opened', 'pendingReturn', 'parked', 'open', 'lastGate', 'violations', 'drift', 'due',
         ]);
         assert.equal(view.room, 'requirements');
         assert.deepEqual(view.pendingReturn, { escapeId: 'ESC-001', to: 'requirements', reason: 'added NEWS-FR-09', returnTo: 'architecture' });

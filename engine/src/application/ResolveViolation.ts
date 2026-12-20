@@ -16,8 +16,14 @@ export class ResolveViolation {
     }
 
     public execute(id: string, reason: string): Violation {
+        return this.executeAll([id], reason)[0] as Violation;
+    }
+
+    // G3 — several violations under one reason, all or none: any unknown or already-resolved ID refuses the whole call.
+    public executeAll(ids: ReadonlyArray<string>, reason: string): Array<Violation> {
         const run = this.runs.current();
-        const resolved = run.resolveViolation(id, reason, this.clock.now());
+        const now = this.clock.now();
+        const resolved = ids.map((id) => run.resolveViolation(id, reason, now));
         this.runs.save(run);
         return resolved;
     }

@@ -1,5 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -38,6 +39,37 @@ describe('ENG-FR-12 — the validators that exist today', () => {
         const stale = rc08.evaluate(context);
         assert.equal(stale.verdict, 'GateFailed');
         assert.match(stale.detail, /stale/);
+    });
+
+    // ENG-FR-12-UNIT-TST-05 (attestation, committed files)
+    it('ENG-FR-12-UNIT-TST-05: for committed files freshness is history order, not file times — a checkout that rewrites the times changes nothing', () => {
+        const sd02 = new AttestationFileEvaluator('SD-02', 'system-design', 'design-authorship.md', 'system-design.md');
+        const gitIn = (...args: Array<string>): void => {
+            execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: root, stdio: 'ignore' });
+        };
+        gitIn('init', '-q', '-b', 'main');
+        write('docs/news-feed/system-design.md', '# D', 120);
+        gitIn('add', '-A');
+        gitIn('commit', '-q', '-m', 'Design');
+        write('.pipeline/attestations/feature--news-feed/system-design/design-authorship.md', 'mine', 60);
+        gitIn('add', '-A');
+        gitIn('commit', '-q', '-m', 'Attested');
+        // A checkout writes the attested doc last, so it looks newer on disk.
+        write('docs/news-feed/system-design.md', '# D', 0);
+        write('.pipeline/attestations/feature--news-feed/system-design/design-authorship.md', 'mine', 5);
+        assert.equal(sd02.evaluate(context).verdict, 'GatePassed', 'committed after the doc → fresh, whatever the file times say');
+
+        write('docs/news-feed/system-design.md', '# D edited', 0);
+        assert.match(sd02.evaluate(context).detail, /stale/, 'an uncommitted doc edit makes a committed attestation stale');
+        gitIn('commit', '-q', '-am', 'Edited the design');
+        write('docs/news-feed/system-design.md', '# D edited', 900);
+        write('.pipeline/attestations/feature--news-feed/system-design/design-authorship.md', 'mine', 0);
+        assert.match(sd02.evaluate(context).detail, /stale/, 'a doc commit after the attestation commit is stale, even when the doc looks older on disk');
+
+        write('.pipeline/attestations/feature--news-feed/system-design/design-authorship.md', 'mine, again', 0);
+        assert.equal(sd02.evaluate(context).verdict, 'GatePassed', 're-attested after the doc commit, not committed yet → fresh');
+        gitIn('commit', '-q', '-am', 'Re-attested');
+        assert.equal(sd02.evaluate(context).verdict, 'GatePassed');
     });
 
     // ENG-FR-12-UNIT-TST-02 (evidence · RC-06)

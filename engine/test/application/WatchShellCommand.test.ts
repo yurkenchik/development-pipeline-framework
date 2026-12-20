@@ -116,6 +116,48 @@ describe('HK-FR-04 / HK-FR-05 — watching a Bash command', () => {
         assert.equal(advance.execute().moved, true);
     });
 
+    // HK-FR-05-UNIT-TST-05
+    it('HK-FR-05-UNIT-TST-05: a command that moves HEAD (checkout, merge) is not charged for the files git rewrote to the new HEAD — only for what differs from it', () => {
+        tree.files = { '.pipeline/runs/feature--news-feed/r1.txt': 'old', '.pipeline/evidence/feature--news-feed/requirements-compliance/x.md': 'old' };
+        const merged = run('git checkout main && git pull && git checkout feature/news-feed && git merge main', () => {
+            git.commit('d00d000000000000000000000000000000000000');
+            tree.files = { '.pipeline/runs/feature--news-feed/r1.txt': 'new', '.pipeline/evidence/feature--news-feed/requirements-compliance/x.md': 'new',
+                'src/main/Feed.ts': 'from main', 'build.gradle': 'written by the agent' };
+            tree.atHead = new Set(['.pipeline/runs/feature--news-feed/r1.txt', '.pipeline/evidence/feature--news-feed/requirements-compliance/x.md', 'src/main/Feed.ts']);
+        });
+        assert.deepEqual(merged.refused.map((decision) => decision.path), ['build.gradle'], 'only the file that is not the new HEAD\'s content');
+
+        const same = run('echo x > src/main/Feed.ts', () => {
+            tree.files = { ...tree.files, 'src/main/Feed.ts': 'edited' };
+        });
+        assert.deepEqual(same.refused.map((decision) => decision.path), ['src/main/Feed.ts'], 'HEAD did not move: matching HEAD excuses nothing');
+    });
+
+    // HK-FR-05-UNIT-TST-07
+    it('HK-FR-05-UNIT-TST-07: engine state changed by a command that is not a plain engine call is refused with the reason it was not trusted', () => {
+        const result = run('pipeline advance | tee log.txt', () => {
+            tree.files = { '.pipeline/state/feature--news-feed.json': 'changed' };
+        });
+        assert.equal(result.refused.length, 1);
+        assert.match(result.refused[0]?.reason ?? '', /not read as a plain engine call: 'tee' is neither an engine call nor a read-only filter/);
+        const quiet = run('pipeline advance 2>&1 | tail -5', () => {
+            tree.files = { '.pipeline/state/feature--news-feed.json': 'changed again' };
+        });
+        assert.deepEqual(quiet.refused, [], '2>&1 and tail no longer make an engine call untrusted');
+    });
+
+    // G3-UNIT-TST-02
+    it('G3-UNIT-TST-02: several violations are resolved under one reason, all or none', () => {
+        run('touch a b c', () => {
+            tree.files = { 'build.gradle': '1', 'settings.gradle': '1', 'gradle.properties': '1' };
+        });
+        const resolve = new ResolveViolation(store, git, model, clock);
+        assert.throws(() => resolve.executeAll(['VIO-001', 'VIO-002', 'VIO-009'], 'checkout noise'), refusedWith('unknown-violation'));
+        assert.equal(new ShowStatus(store, git, model).execute().violations.length, 3, 'nothing resolved when one ID is wrong');
+        assert.deepEqual(resolve.executeAll(['VIO-001', 'VIO-002', 'VIO-003'], 'checkout noise').map((violation) => violation.status), ['resolved', 'resolved', 'resolved']);
+        assert.deepEqual(new ShowStatus(store, git, model).execute().violations, []);
+    });
+
     // HK-FR-05-UNIT-TST-01 (no run: reported, nothing to record in)
     it('HK-FR-05-UNIT-TST-01: with no run, a refused change is reported but there is no run to record it in', () => {
         git.checkout('main');

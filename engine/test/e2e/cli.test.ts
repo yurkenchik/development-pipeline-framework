@@ -63,6 +63,17 @@ describe('ENG-BR — the engine end to end, through its command line', () => {
         assert.equal(JSON.parse(pipeline(host, 'status', '--json').stdout).room, 'requirements');
     });
 
+    // G3-E2E-TST-01
+    it('G3-E2E-TST-01: resolve takes several violation IDs or a range, all or none; a constraint ID stays one at a time', () => {
+        openRun(host);
+        const unknown = pipeline(host, 'resolve', 'VIO-001..VIO-003', '--reason', 'checkout noise');
+        assert.equal(unknown.status, 1);
+        assert.match(unknown.stderr, /unknown-violation/);
+        const backwards = pipeline(host, 'resolve', 'VIO-003..VIO-001', '--reason', 'x');
+        assert.match(backwards.stderr, /bad-violation-range/);
+        assert.equal(pipeline(host, 'resolve', 'RS-04', 'RC-08', '--as', 'passed', '--reason', 'x').status, 2, 'two constraint IDs are a usage error');
+    });
+
     // ENG-FR-09 (through the command line, as the G2 hook will call it)
     it('ENG-FR-09: can-write answers with exit 0 / 1, as text or JSON, for absolute or relative paths', () => {
         openRun(host);

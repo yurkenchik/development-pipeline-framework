@@ -34,6 +34,7 @@ export type RefusalCode =
     | 'unknown-requirement'
     | 'alignment-needs-green'
     | 'unknown-violation'
+    | 'bad-violation-range'
     | 'violation-already-resolved'
     | 'drift-needs-summary'
     | 'drift-unknown-room'

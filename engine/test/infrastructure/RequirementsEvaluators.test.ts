@@ -7,6 +7,7 @@ import type { CheckKind } from '../../src/domain/CheckKind.ts';
 import type { EvaluationContext } from '../../src/domain/EvaluationContext.ts';
 import type { KindResult } from '../../src/domain/KindResult.ts';
 import { RequirementsEvaluators } from '../../src/infrastructure/evaluators/RequirementsEvaluators.ts';
+import { TraceScanner } from '../../src/infrastructure/TraceScanner.ts';
 import { DEFAULT_PROFILE } from '../support/FixedProfileSource.ts';
 import { hostRepo } from '../support/hostRepo.ts';
 import { REQUIREMENTS_PATH, commit, requirementsDoc, requirementsWithRounds, writeDoc } from '../support/requirementsDoc.ts';
@@ -204,5 +205,52 @@ describe('VAL-FR-03 — requirements evidence (RC-09, RC-14, RC-15) and profile 
         const result = check(host, 'RC-15', 'evidence');
         assert.equal(result.verdict, 'GateFailed');
         assert.match(result.detail, /:16 NEWS-BR-01: Predicted outcome needs metric · baseline · target · window · falsifier \(has 1 of 5\)/);
+    });
+});
+
+describe('B6 — a retired requirement keeps its block and ID but leaves the gate (RC-04, RC-09, RC-11, RC-14, RC-15, RC-16)', () => {
+    const EVERY: ReadonlyArray<[string, CheckKind]> = [['RC-01', 'mechanical'], ['RC-02', 'mechanical'], ['RC-03', 'mechanical'], ['RC-04', 'mechanical'],
+        ['RC-09', 'evidence'], ['RC-09', 'mechanical'], ['RC-10', 'mechanical'], ['RC-11', 'mechanical'], ['RC-14', 'evidence'], ['RC-15', 'evidence'], ['RC-16', 'mechanical']];
+    const failing = (host: string): Array<string> => EVERY.filter(([id, kind]) => check(host, id, kind).verdict !== 'GatePassed').map(([id, kind]) => `${id} ${kind}`);
+    const BR02 = ['### NEWS-BR-02: Editors approve twice', 'Two editors sign off every article.', '- **Acceptance:** ', '- **Tests:** ',
+        '- **Linked to:** `NEWS-DEC-01`', '- **Re-validation:** R1 ❌ · R2 — · R3 —', ''].join('\n');
+
+    // B6-UNIT-TST-01
+    it('B6-UNIT-TST-01: a requirement that failed Round 1 fails the gate until it is retired; retired, only its ID rules still apply', () => {
+        const host = hostRepo('feature/news-feed');
+        requirementsWithRounds(host);
+        edit(host, '## 2. Technical', `${BR02}\n## 2. Technical`);
+        commit(host, 'Added NEWS-BR-02');
+        assert.deepEqual(failing(host), ['RC-04 mechanical', 'RC-09 evidence', 'RC-11 mechanical', 'RC-14 evidence', 'RC-15 evidence']);
+
+        edit(host, '- **Re-validation:** R1 ❌ · R2 — · R3 —', '- **Re-validation:** R1 ❌ · R2 — · R3 —\n- **Retired:** merged into NEWS-BR-01 (NEWS-DEC-01)');
+        assert.deepEqual(failing(host), []);
+
+        edit(host, 'merged into NEWS-BR-01', 'merged into NEWS-BR-07');
+        assert.match(check(host, 'RC-16', 'mechanical').detail, /NEWS-BR-02 is retired into NEWS-BR-07, which is not in this document/);
+        edit(host, 'merged into NEWS-BR-07 (NEWS-DEC-01)', 'no longer wanted');
+        assert.match(check(host, 'RC-16', 'mechanical').detail, /NEWS-BR-02: Retired must say superseded by <ID>, merged into <ID>, deferred — <why> or dropped — <why>/);
+        edit(host, '- **Retired:** no longer wanted', '- **Retired:** deferred — the editors decide in Q2');
+        assert.deepEqual(failing(host), []);
+        const trace = new TraceScanner(host, { ...DEFAULT_PROFILE, docsHome: 'docs' });
+        assert.equal(trace.defined.has('NEWS-BR-02'), true, 'still defined: a tag naming it is no orphan');
+        assert.deepEqual(trace.coverage().requirements.map((requirement) => requirement.id), ['NEWS-BR-01', 'NEWS-FR-01'], 'but it needs no coverage');
+
+        const content = readFileSync(join(host, REQUIREMENTS_PATH), 'utf8');
+        writeDoc(host, content.slice(0, content.indexOf('### NEWS-BR-02')) + content.slice(content.indexOf('## 2. Technical')));
+        assert.match(check(host, 'RC-16', 'mechanical').detail, /NEWS-BR-02 was removed — decisions and requirements are append-only/, 'cutting the block is still refused: retire it');
+    });
+});
+
+describe('G1 — the shapes the Requirements gate reads', () => {
+    // G1-UNIT-TST-01
+    it('G1-UNIT-TST-01: RC-04 reads a Given / When / Then list indented under an empty Acceptance line', () => {
+        const host = hostRepo('feature/news-feed');
+        requirementsWithRounds(host);
+        edit(host, "- **Acceptance:** a draft article never appears in any reader's feed.",
+            "- **Acceptance:**\n  - **Given** a draft and a published article\n  - **When** a reader opens the feed\n  - **Then** only the published one shows");
+        assert.equal(check(host, 'RC-04', 'mechanical').verdict, 'GatePassed');
+        edit(host, '  - **Given** a draft and a published article\n  - **When** a reader opens the feed\n  - **Then** only the published one shows\n', '');
+        assert.match(check(host, 'RC-04', 'mechanical').detail, /NEWS-BR-01: Acceptance is empty/);
     });
 });

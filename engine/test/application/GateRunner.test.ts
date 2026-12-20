@@ -104,6 +104,24 @@ describe('ENG-FR-12 / 13 / 14 — the gate runner', () => {
         assert.equal(reports.written[0]?.results[0]?.verdict, 'NeedsConsideration', 'mechanical passed, judgment not recorded');
     });
 
+    // ENG-FR-12-UNIT-TST-06
+    it('ENG-FR-12-UNIT-TST-06: a mechanical signal raised for judgment (DM-04) is settled by a pass judgment made since the room opened — not by an older one, nor by a concern', () => {
+        const signal = new EvaluatorRegistry([new ScriptedEvaluator('DM-04', 'mechanical', { verdict: 'NeedsConsideration', detail: 'x.md:3 "§8" has no provenance mark', forJudgment: true })]);
+        const plain = new EvaluatorRegistry([new ScriptedEvaluator('DM-04', 'mechanical', { verdict: 'NeedsConsideration', detail: 'not for judgment' })]);
+        const dm04 = [C('DM-04', 'Should-fix', ['mechanical', 'judgment'])];
+        const judge = new JudgeConstraint(store, git, model, new InMemoryCatalogue(dm04), judgments, clock);
+        const later = { ...run, roomEnteredAt: '2026-12-08T00:00:00.000Z' };
+
+        judge.execute({ constraintId: 'DM-04', concern: null });
+        assert.equal(runner(dm04, signal).runGate(run, 'requirements').verdict, 'GatePassed', 'judged in this room → settled');
+        assert.equal(runner(dm04, signal).runGate(later, 'requirements').verdict, 'NeedsConsideration', 'a judgment from an earlier room does not carry over');
+        assert.equal(runner(dm04, plain).runGate(run, 'requirements').verdict, 'NeedsConsideration', 'only a signal raised for judgment');
+
+        judge.execute({ constraintId: 'DM-04', concern: '§8 holds a claim with no source' });
+        const concern = runner(dm04, signal);
+        assert.equal(concern.runGate(run, 'requirements').verdict, 'NeedsConsideration', 'a concern leaves it for the human');
+    });
+
     // ENG-FR-13-UNIT-TST-01
     it('ENG-FR-13-UNIT-TST-01: the gate passes when Blocking and Should-fix pass; Hardening never gates', () => {
         const registry = new EvaluatorRegistry([

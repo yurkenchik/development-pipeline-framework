@@ -10,6 +10,8 @@ const SHOWN = 12;
 const ROUND_COLUMN = /^R(\d+)\s*(.*)$/;
 const PASSED = '✅';
 const OUTCOME_PARTS = 5;
+const RETIREMENT = /^(?:superseded by|merged into|deferred\b|dropped\b)/i;
+const SUCCESSOR = /^(?:superseded by|merged into)\s+`?([A-Z][A-Z0-9]*-(?:BR|FR)-\d+)`?/i;
 const SUPERSEDED_BY = /superseded by `?([A-Z][A-Z0-9]*-(?:BR|FR)-\d+)`?/i;
 
 // VAL-FR-01..03 — the Milestone 1 checks a script can decide (slice V1). What each leaves to judgment is named in
@@ -107,7 +109,7 @@ export class RequirementsEvaluators {
 
     // VAL-FR-01 · RC-04 — Acceptance and Tests present and filled on every requirement.
     private acceptanceAndTests(docs: ReadonlyArray<RequirementsDocFile>): KindResult {
-        const problems = docs.flatMap((file) => file.doc.requirements.flatMap((requirement) => ['Acceptance', 'Tests'].flatMap((field) => {
+        const problems = docs.flatMap((file) => file.doc.active.flatMap((requirement) => ['Acceptance', 'Tests'].flatMap((field) => {
             const value = requirement.fields.get(field);
             if (value === undefined) {
                 return [`${this.at(file, requirement)} ${requirement.id}: ${field} is missing`];
@@ -119,7 +121,7 @@ export class RequirementsEvaluators {
 
     // VAL-FR-03 · RC-09 (evidence) — every requirement's Re-validation line shows at least two passed rounds.
     private rounds(docs: ReadonlyArray<RequirementsDocFile>): KindResult {
-        const problems = docs.flatMap((file) => file.doc.requirements.flatMap((requirement) => {
+        const problems = docs.flatMap((file) => file.doc.active.flatMap((requirement) => {
             const passed = this.passedRounds(requirement);
             return passed >= 2 ? [] : [`${this.at(file, requirement)} ${requirement.id} has ${passed} passed round${passed === 1 ? '' : 's'}, needs 2`];
         }));
@@ -131,7 +133,7 @@ export class RequirementsEvaluators {
         const problems: Array<string> = [];
         for (const file of docs) {
             const versions = workspace.versions(file.path);
-            for (const requirement of file.doc.requirements.filter((entry) => this.passedRounds(entry) > 0)) {
+            for (const requirement of file.doc.active.filter((entry) => this.passedRounds(entry) > 0)) {
                 const bodyChanged = this.lastChange(versions, requirement.id, (found) => found.body);
                 const roundsChanged = this.lastChange(versions, requirement.id, (found) => found.fields.get('Re-validation') ?? '');
                 if (bodyChanged >= roundsChanged) {
@@ -147,7 +149,7 @@ export class RequirementsEvaluators {
         const flagged: Array<string> = [];
         for (const file of docs) {
             const versions = workspace.versions(file.path);
-            for (const requirement of file.doc.requirements) {
+            for (const requirement of file.doc.active) {
                 const states = versions.map((version) => version.requirements.find((entry) => entry.id === requirement.id));
                 const roundOne = states.findIndex((found) => found !== undefined && /R1\s*✅/.test(found.fields.get('Re-validation') ?? ''));
                 if (roundOne === -1) {
@@ -171,7 +173,7 @@ export class RequirementsEvaluators {
                 problems.push(`${file.path}: owner is not named (Author / owner)`);
             }
             const stateColumn = file.doc.ledger.columns.indexOf('State');
-            for (const requirement of file.doc.requirements) {
+            for (const requirement of file.doc.active) {
                 const where = this.at(file, requirement);
                 if (requirement.kind === 'BR' && requirement.prose.length === 0) {
                     problems.push(`${where} ${requirement.id}: no value statement`);
@@ -213,7 +215,7 @@ export class RequirementsEvaluators {
             for (const row of ledger.rows.filter((entry) => !ids.has(entry.requirement))) {
                 problems.push(`${file.path}:${row.line} ledger row ${row.requirement} names no requirement`);
             }
-            for (const requirement of file.doc.requirements) {
+            for (const requirement of file.doc.active) {
                 const row = ledger.rows.find((entry) => entry.requirement === requirement.id);
                 if (row === undefined) {
                     problems.push(`${this.at(file, requirement)} ${requirement.id} has no ledger row`);
@@ -231,7 +233,7 @@ export class RequirementsEvaluators {
 
     // VAL-FR-03 · RC-15 — every business requirement's Predicted outcome has metric · baseline · target · window · falsifier.
     private predictedOutcome(docs: ReadonlyArray<RequirementsDocFile>): KindResult {
-        const problems = docs.flatMap((file) => file.doc.requirements.filter((requirement) => requirement.kind === 'BR').flatMap((requirement) => {
+        const problems = docs.flatMap((file) => file.doc.active.filter((requirement) => requirement.kind === 'BR').flatMap((requirement) => {
             const value = RequirementsDocument.filled(requirement.fields.get('Predicted outcome') ?? '');
             const parts = value.split('·').map((part) => part.trim()).filter((part) => part.length > 0).length;
             return parts >= OUTCOME_PARTS ? [] : [`${this.at(file, requirement)} ${requirement.id}: Predicted outcome needs metric · baseline · target · window · falsifier (has ${parts} of ${OUTCOME_PARTS})`];
@@ -259,7 +261,9 @@ export class RequirementsEvaluators {
                         problems.push(`${where} ${requirement.id} links ${linked}, which is not in §3`);
                     }
                 }
-                if (/superseded/i.test(requirement.title) || /superseded/i.test(requirement.prose)) {
+                if (requirement.retired !== null) {
+                    problems.push(...this.retirement(file, requirement, ids));
+                } else if (/superseded/i.test(requirement.title) || /superseded/i.test(requirement.prose)) {
                     const successor = SUPERSEDED_BY.exec(`${requirement.title} ${requirement.prose}`)?.[1];
                     if (successor === undefined || !ids.has(successor)) {
                         problems.push(`${where} ${requirement.id} is superseded but names no successor (superseded by ${code}-…)`);
@@ -276,6 +280,24 @@ export class RequirementsEvaluators {
             }
         }
         return this.verdict(problems);
+    }
+
+    // B6 · RC-16 — a retirement says why; one that points at a successor names a requirement that exists and is in force.
+    private retirement(file: RequirementsDocFile, requirement: Requirement, ids: ReadonlySet<string>): Array<string> {
+        const where = this.at(file, requirement);
+        const reason = RequirementsDocument.filled(requirement.retired ?? '');
+        if (!RETIREMENT.test(reason)) {
+            return [`${where} ${requirement.id}: Retired must say superseded by <ID>, merged into <ID>, deferred — <why> or dropped — <why>`];
+        }
+        const successor = SUCCESSOR.exec(reason)?.[1];
+        if (successor === undefined) {
+            return [];
+        }
+        const target = file.doc.requirements.find((entry) => entry.id === successor);
+        if (!ids.has(successor) || target === undefined) {
+            return [`${where} ${requirement.id} is retired into ${successor}, which is not in this document`];
+        }
+        return target.retired === null ? [] : [`${where} ${requirement.id} is retired into ${successor}, which is retired too`];
     }
 
     private passedRounds(requirement: Requirement): number {

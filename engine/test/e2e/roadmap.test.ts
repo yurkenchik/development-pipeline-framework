@@ -48,6 +48,8 @@ function walkToFinal(host: string): void {
     put(host, `.pipeline/attestations/${SLUG}/requirements-compliance/shared-understanding.md`, 'Confirmed.\n');
     judge(host, 'RC-03', 'RC-05', 'RC-10', 'RC-11', 'RC-12', 'RC-13', 'RC-14', 'RC-15', 'RC-16', 'DM-04', 'DM-07', 'DM-08', 'DM-09', 'DM-10');
     advance(host, /Now in Design/);
+    assert.match(pipeline(host, 'status').stdout, /Due for this room's documentation pass: system-design\.md, core-design\.md, happy-path\.md, DECISIONS\.md, README\.md/,
+        'G2 — what the documentation pass needs is known on entry, not at advance');
 
     put(host, DESIGN_PATH, designDoc());
     writeFragment(host, 'core-design.md', [...banner('core-design'), '# News Feed — Core Design', '', '## 1. Shape', '', 'The feed is built from published articles only. OWNER-STATED', ''].join('\n'));
@@ -72,6 +74,7 @@ describe('ENG-FR-08 · CI-FR-05 · CI-FR-14 — leftover parked items reach ROAD
         put(host, '.pipeline/registry.json', readFileSync(new URL('../../../milestones/06-pipeline-rules/registry.json', import.meta.url), 'utf8'));
         walkToFinal(host);
         assert.match(readFileSync(join(host, 'ROADMAP.md'), 'utf8'), /PARK-001 \| Requirements → roadmap \| reader polls/, 'the engine wrote the leftover at Final');
+        assert.match(pipeline(host, 'status').stdout, /Due for this room's documentation pass: \.pipeline\/evidence\/analysis--news-feed\/documentation-maintenance\/reconciliation\.md \(DM-06\)/);
 
         put(host, `.pipeline/evidence/${SLUG}/documentation-maintenance/reconciliation.md`, ['| Claim | Evidence |', '|-------|----------|',
             '| NEWS-BR-01 | not built — standing warning: an analysis run writes no code |', '| NEWS-FR-01 | not built — standing warning: an analysis run writes no code |', ''].join('\n'));

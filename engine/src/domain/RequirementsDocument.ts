@@ -101,6 +101,11 @@ export class RequirementsDocument {
         return new RequirementsDocument(header, sections, requirements, unidentified, decisionIds, { columns: ledgerColumns, rows: ledgerRows });
     }
 
+    // The requirements still in force: what rounds, acceptance, tests, the ledger and coverage are asked of.
+    public get active(): ReadonlyArray<Requirement> {
+        return this.requirements.filter((requirement) => requirement.retired === null);
+    }
+
     // The feature code without its backticks; '' when not declared.
     public get featureCode(): string {
         return RequirementsDocument.filled(this.header.get('Feature Code') ?? '').replaceAll('`', '').split(/\s/)[0] ?? '';
@@ -126,11 +131,17 @@ export class RequirementsDocument {
     private static requirement(match: RegExpExecArray, section: number, line: number, lines: Array<string>): Requirement {
         const fields = new Map<string, string>();
         const prose: Array<string> = [];
+        let last: string | null = null;
         for (const entry of lines) {
             const field = FIELD.exec(entry);
             if (field !== null) {
-                fields.set((field[1] as string).trim(), (field[2] as string).trim());
+                last = (field[1] as string).trim();
+                fields.set(last, (field[2] as string).trim());
+            } else if (last !== null && /^\s+\S/.test(entry)) {
+                // G1 — an indented line under a field continues it (a Given / When / Then list under Acceptance).
+                fields.set(last, `${fields.get(last) ?? ''} ${entry.trim()}`.trim());
             } else if (entry.trim().length > 0 && !entry.trim().startsWith('<!--')) {
+                last = null;
                 prose.push(entry.trim());
             }
         }
@@ -148,6 +159,7 @@ export class RequirementsDocument {
             fields,
             testIds: [...tests.matchAll(/`([^`]+)`/g)].map((found) => found[1] as string),
             body,
+            retired: fields.has('Retired') ? (fields.get('Retired') as string) : null,
         };
     }
 

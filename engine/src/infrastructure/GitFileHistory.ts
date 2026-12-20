@@ -50,6 +50,17 @@ export class GitFileHistory {
         return time === undefined || time.length === 0 ? null : new Date(time).toISOString();
     }
 
+    // ENG-FR-12 — the last commit touching the path; null when never committed.
+    public lastCommit(path: string): string | null {
+        const sha = this.git(['log', '-1', '--format=%H', '--', path])?.trim();
+        return sha === undefined || sha.length === 0 ? null : sha;
+    }
+
+    // ENG-FR-12 — `older` is `newer` or one of its ancestors (history order, not clock time).
+    public isAncestor(older: string, newer: string): boolean {
+        return this.git(['merge-base', '--is-ancestor', older, newer]) !== null;
+    }
+
     // VAL-FR-09 · TS-09 — ISO time of the first commit after the merge-base with `base` touching the path; null when none.
     public firstCommitTimeSince(base: string, path: string): string | null {
         const mergeBase = this.git(['merge-base', 'HEAD', base])?.trim();

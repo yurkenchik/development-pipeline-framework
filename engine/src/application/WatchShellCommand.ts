@@ -12,6 +12,9 @@ import { PipelineRun } from '../domain/PipelineRun.ts';
 import { ShellCommand } from '../domain/ShellCommand.ts';
 import { GuardWrite } from './GuardWrite.ts';
 
+// The before-snapshot also carries HEAD, under a key no path can have (a NUL never occurs in a path).
+const HEAD_KEY = '\u0000HEAD';
+
 // HK-FR-04 / HK-FR-05 — the Bash guard. Before: human-only engine calls are refused, otherwise the tree is snapshotted.
 // After: every path that changed is asked of the write guard; refused changes become violations. Nothing is reverted.
 export class WatchShellCommand {
@@ -39,22 +42,30 @@ export class WatchShellCommand {
         if (call !== null) {
             return `'pipeline ${call}' is the human's to run (ROOMS.md §3.2, FW-DEC-07): propose it, never run it. Ask the human to type it in their own terminal.`;
         }
-        this.snapshots.save(toolUseId, this.tree.snapshot());
+        this.snapshots.save(toolUseId, { ...this.tree.snapshot(), [HEAD_KEY]: this.git.head() ?? '' });
         return null;
     }
 
     public after(toolUseId: string, command: string): ShellWatchResult {
-        const before = this.snapshots.take(toolUseId);
-        if (before === null) {
+        const saved = this.snapshots.take(toolUseId);
+        if (saved === null) {
             return { unchecked: true, refused: [], violations: [] };
         }
+        const { [HEAD_KEY]: headBefore, ...before } = saved;
         const after = this.tree.snapshot();
-        const engineOnly = new ShellCommand(command).isEngineOnly();
+        const why = new ShellCommand(command).whyNotEngineOnly();
+        const engineOnly = why === null;
+        // A command that moved HEAD (checkout, switch, merge, pull) rewrites files to the new HEAD's content: git wrote
+        // those, not the agent. What the moved-to commits contain is judged per commit by CommitRooms (pre-push, CI).
+        const headMoved = headBefore !== undefined && headBefore !== (this.git.head() ?? '');
         const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
             .filter((path) => before[path] !== after[path])
             .filter((path) => !(engineOnly && isEngineOwned(path)))
+            .filter((path) => !(headMoved && this.tree.matchesHead(path)))
             .sort();
-        const refused: Array<WriteDecision> = changed.map((path) => this.guard.execute(path)).filter((decision) => !decision.allowed);
+        // HK-FR-05 — an engine-owned path refused because the command was not read as a plain engine call says why.
+        const refused: Array<WriteDecision> = changed.map((path) => this.guard.execute(path)).filter((decision) => !decision.allowed)
+            .map((decision) => (why !== null && isEngineOwned(decision.path) ? { ...decision, reason: `${decision.reason} (the command was not read as a plain engine call: ${why})` } : decision));
         return { unchecked: false, refused, violations: this.record(refused, command) };
     }
 

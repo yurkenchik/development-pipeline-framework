@@ -24,6 +24,7 @@ import { InstallHooks } from '../application/InstallHooks.ts';
 import { ReadRoomContext } from '../application/ReadRoomContext.ts';
 import { RecordDrift } from '../application/RecordDrift.ts';
 import { ResolveViolation } from '../application/ResolveViolation.ts';
+import { ViolationIds } from '../domain/ViolationIds.ts';
 import { WatchShellCommand } from '../application/WatchShellCommand.ts';
 import { ConstraintGateRunner } from '../application/ConstraintGateRunner.ts';
 import { EnterAlignment } from '../application/EnterAlignment.ts';
@@ -106,7 +107,7 @@ const USAGE = [
     '  can-write <path>',
     '  gate                              run the current room\'s gate, no move',
     '  judge <ID> --pass | --concern "<text>"',
-    '  resolve <ID> --as passed|tradeoff --reason "<text>"   (human only; also settles VIO-NNN)',
+    '  resolve <ID> --as passed|tradeoff --reason "<text>"   (human only; also settles VIO-NNN — several, or VIO-NNN..VIO-NNN, at once)',
     '  slice start <requirement-id>      open one slice (one requirement) in Testing',
     '  test | align                      record a test run and move the mode · start an alignment pass',
     '  hooks install [--check]           write (or check) the hook entries in .claude/settings.json — RS-06',
@@ -121,7 +122,6 @@ const USAGE = [
     '  githook pre-commit|commit-msg <file>|pre-push   what the installed git hooks run',
 ].join('\n');
 const PARK_ID = /^PARK-\d{3,}$/;
-const VIOLATION_ID = /^VIO-\d{3,}$/;
 const HOOK_EVENTS: ReadonlySet<string> = new Set(['pre-tool-use', 'post-tool-use', 'session-start', 'user-prompt-submit']);
 
 // ENG-FR-18 — the composition root: the only place concrete adapters are named (ARC-133).
@@ -217,12 +217,14 @@ class CommandLine {
                 return ExitCode.Done;
             }
             case 'resolve': {
-                const id = this.single(parsed, 'resolve <ID>');
-                if (VIOLATION_ID.test(id)) {
-                    const violation = new ResolveViolation(store, git, model, clock).execute(id, this.parser.required(parsed, 'reason'));
-                    this.print(json, violation, `${violation.id} resolved: ${violation.resolution}`);
+                if (ViolationIds.isList(parsed.positionals)) {
+                    const ids = ViolationIds.expand(parsed.positionals);
+                    const violations = new ResolveViolation(store, git, model, clock).executeAll(ids, this.parser.required(parsed, 'reason'));
+                    this.print(json, violations.length === 1 ? violations[0] : violations,
+                        violations.map((violation) => `${violation.id} resolved: ${violation.resolution}`).join('\n'));
                     return ExitCode.Done;
                 }
+                const id = this.single(parsed, 'resolve <ID> (several VIO-NNN, or VIO-NNN..VIO-NNN, for violations)');
                 const as = this.parser.required(parsed, 'as');
                 if (as !== 'passed' && as !== 'tradeoff') {
                     throw new UsageError('--as is passed or tradeoff.');

@@ -3,6 +3,7 @@ import type { Constraint } from '../domain/Constraint.ts';
 import type { ConstraintResult } from '../domain/ConstraintResult.ts';
 import type { EvaluationContext } from '../domain/EvaluationContext.ts';
 import type { GateOutcome } from '../domain/GateOutcome.ts';
+import type { Judgment } from '../domain/Judgment.ts';
 import type { KindResult } from '../domain/KindResult.ts';
 import type { RoomId } from '../domain/RoomId.ts';
 import type { RoomModel } from '../domain/RoomModel.ts';
@@ -117,12 +118,18 @@ export class ConstraintGateRunner implements GateRunner {
     }
 
     private evaluate(constraint: Constraint, context: EvaluationContext): KindResult {
-        return this.rules.combine(constraint.kinds.map((kind) => this.evaluateKind(constraint, kind, context)));
+        const judgment = this.judgments.find(context.branchSlug, this.model.stageOfMilestone(constraint.milestone), constraint.id);
+        // A signal raised for judgment is settled by a pass judgment made since the room opened — not by one from an earlier
+        // room, whose documentation pass looked at other content.
+        const settles = judgment !== null && judgment.verdict === 'pass' && judgment.at >= context.run.roomEnteredAt;
+        return this.rules.combine(constraint.kinds.map((kind) => this.evaluateKind(constraint, kind, context, judgment))
+            .map((result) => (result.forJudgment === true && result.verdict === 'NeedsConsideration' && settles
+                ? { verdict: 'GatePassed', detail: '' }
+                : result)));
     }
 
-    private evaluateKind(constraint: Constraint, kind: CheckKind, context: EvaluationContext): KindResult {
+    private evaluateKind(constraint: Constraint, kind: CheckKind, context: EvaluationContext, judgment: Judgment | null): KindResult {
         if (kind === 'judgment') {
-            const judgment = this.judgments.find(context.branchSlug, this.model.stageOfMilestone(constraint.milestone), constraint.id);
             if (judgment === null) {
                 return { verdict: 'NeedsConsideration', detail: 'not judged (pipeline judge)' };
             }

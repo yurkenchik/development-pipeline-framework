@@ -335,7 +335,7 @@ export class TestingEvaluators {
         const workspace = new RequirementsWorkspace(context.hostRoot, context.docsHome ?? 'docs', base);
         const branchDocs = workspace.branch();
         const inScope = [...new Set([
-            ...branchDocs.flatMap((file) => file.doc.requirements.map((requirement) => requirement.id)),
+            ...branchDocs.flatMap((file) => file.doc.active.map((requirement) => requirement.id)),
             ...context.run.slices.map((slice) => slice.id).filter((id) => trace.defined.has(id)),
         ])].sort();
         const exceptions = new Set(branchDocs.flatMap((file) => {

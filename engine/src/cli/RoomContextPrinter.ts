@@ -43,6 +43,7 @@ export class RoomContextPrinter {
             `Open: ${status.open.length === 0 ? 'none' : status.open.join(', ')}`,
             `Violations: ${status.violations.length === 0 ? 'none' : `${status.violations.join(', ')} — the human resolves them before advance`}`,
             `Drift flags: ${status.drift}`,
+            ...(status.due.length === 0 ? [] : [`Due for this room's documentation pass: ${status.due.join(', ')}`]),
             DRIFT_RULE,
             HUMAN_ONLY,
         ];

@@ -72,7 +72,7 @@ Scope: every rule whose `earliest_milestone` is `1` in [`registry.json`](../06-p
 
 ### RC-09 — At least two re-validation rounds, reset on change
 - **Rules:** REQ-042, REQ-045
-- **Check:** evidence — each requirement's `Re-validation` line / ledger row shows ≥2 passed rounds. **+ mechanical** — a requirement whose text changed (git) after its last round is treated as having 0 rounds.
+- **Check:** evidence — each requirement in force's `Re-validation` line / ledger row shows ≥2 passed rounds; a requirement marked `- **Retired:**` needs none. **+ mechanical** — a requirement whose text changed (git) after its last round is treated as having 0 rounds.
 - **Layer:** 2
 
 ### RC-10 — New scope enters as a new requirement
@@ -91,7 +91,7 @@ Scope: every rule whose `earliest_milestone` is `1` in [`registry.json`](../06-p
 | RC-13 | Negotiation was a real stress test | REQ-033, REQ-036, REQ-038, REQ-039 | Should-fix | judgment (Layer 4) |
 | RC-14 | Re-validation had distinct lenses, was recorded, re-confirmed value, tracked assumptions, involved the owner | REQ-043, REQ-044, REQ-046, REQ-048, REQ-050 | Should-fix | evidence (ledger: ≥2 round columns with distinct lenses, one row per requirement, agreeing with its Re-validation line) + judgment (the rounds really re-confirmed value, tracked assumptions, involved the owner) |
 | RC-15 | Every business requirement predicts a measurable outcome with a baseline | REQ-051, REQ-052, REQ-053 | Should-fix | evidence (`Predicted outcome` on each BR with metric · baseline · target · window · falsifier) + judgment (the metric really measures the value) |
-| RC-16 | Scope and lifecycle are explicit: decisions have their own IDs, out-of-scope stated, minimum slice named, dependencies declared, versioned append-only | REQ-014, REQ-081, REQ-085, REQ-086, REQ-088, REQ-089 | Should-fix | mechanical (decision rows carry `{FEAT}-DEC-NN` IDs, Linked-to decisions exist, a superseded requirement names an existing successor, nothing removed from history) + judgment (out-of-scope, minimum slice, dependencies stated — the template has no slot for them) |
+| RC-16 | Scope and lifecycle are explicit: decisions have their own IDs, out-of-scope stated, minimum slice named, dependencies declared, versioned append-only | REQ-014, REQ-081, REQ-085, REQ-086, REQ-088, REQ-089 | Should-fix | mechanical (decision rows carry `{FEAT}-DEC-NN` IDs, Linked-to decisions exist, a superseded requirement names an existing successor, a `Retired` requirement says why and names a successor in force when it has one, nothing removed from history) + judgment (out-of-scope, minimum slice, dependencies stated — the template has no slot for them) |
 | RC-17 | Hardening set (advisory) | REQ-005, REQ-013, REQ-021, REQ-034, REQ-035, REQ-037, REQ-049, REQ-054, REQ-055, REQ-056, REQ-057, REQ-082, REQ-084, REQ-087, REQ-090 | Hardening | mixed — never blocks |
 
 ---

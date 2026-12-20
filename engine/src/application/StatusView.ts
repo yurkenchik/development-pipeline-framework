@@ -20,4 +20,6 @@ export interface StatusView {
     readonly lastGate: GateRecord | null;
     readonly violations: ReadonlyArray<string>;
     readonly drift: number;
+    // G2 — what this room's documentation pass will require, so it is known before `advance` (DM-05; DM-06 at Final).
+    readonly due: ReadonlyArray<string>;
 }

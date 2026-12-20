@@ -22,6 +22,26 @@ export class GitWorkingTree implements WorkingTree {
         return snapshot;
     }
 
+    public matchesHead(path: string): boolean {
+        const full = join(this.root, path);
+        const atHead = this.git(['rev-parse', '--verify', '--quiet', `HEAD:${path}`]);
+        if (!existsSync(full) && !this.isLink(full)) {
+            return atHead === null;
+        }
+        if (atHead === null || lstatSync(full).isDirectory()) {
+            return false;
+        }
+        return this.git(['hash-object', '--', path]) === atHead;
+    }
+
+    private git(args: ReadonlyArray<string>): string | null {
+        try {
+            return execFileSync('git', args, { cwd: this.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        } catch {
+            return null;
+        }
+    }
+
     private changedFiles(): Array<string> {
         const output = execFileSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { cwd: this.root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
         const entries = output.split('\0');

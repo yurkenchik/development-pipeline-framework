@@ -126,3 +126,16 @@ describe('VAL-BR-02 — the V3 design checks claim only what they prove (OP-V7)'
         }
     });
 });
+
+describe('G1 — the shapes the Design gate reads', () => {
+    // G1-UNIT-TST-02
+    it('G1-UNIT-TST-02: SD-01 accepts an invariant two components guard together, each of them a §1 component', () => {
+        const host = hostRepo('feature/news-feed');
+        mkdirSync(dirname(join(host, DESIGN_PATH)), { recursive: true });
+        writeFileSync(join(host, DESIGN_PATH), designDoc().replace('| a draft never reaches a feed | FeedBuilder |', '| a draft never reaches a feed | FeedBuilder + ArticleStore |'));
+        commit(host, 'Created the system design');
+        assert.deepEqual(check(host, 'SD-01'), { verdict: 'GatePassed', detail: '' });
+        writeFileSync(join(host, DESIGN_PATH), designDoc().replace('| a draft never reaches a feed | FeedBuilder |', '| a draft never reaches a feed | FeedBuilder, Moderator |'));
+        assert.match(check(host, 'SD-01').detail, /guarded by Moderator, which is not a component in §1/);
+    });
+});

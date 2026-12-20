@@ -67,7 +67,7 @@ A milestone's gate is not considered closed until this run returns `GatePassed` 
 
 ### DM-04 — Every claim carries a provenance mark
 - **Rules:** DOC-019
-- **Check:** judgment, with a mechanical signal — sections of claim-bearing fragments with no provenance mark are listed; the AI judges which are non-obvious claims → `NeedsConsideration`.
+- **Check:** judgment, with a mechanical signal — sections of claim-bearing fragments with no provenance mark are listed; the AI judges which are non-obvious claims. A pass judgment recorded since the room opened settles the list; a concern stays `NeedsConsideration` for the human.
 - **Layer:** 2 (signal) · 3/4 — backstopped by the human resolution (FW-DEC-06)
 
 ### DM-05 — Docs move with the work

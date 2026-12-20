@@ -138,7 +138,7 @@ export class DocumentationEvaluators {
                 }
             }
         }
-        return flagged.length === 0 ? { verdict: 'GatePassed', detail: '' } : { verdict: 'NeedsConsideration', detail: `${this.join(flagged)} — judge which hold non-obvious claims` };
+        return flagged.length === 0 ? { verdict: 'GatePassed', detail: '' } : { verdict: 'NeedsConsideration', detail: `${this.join(flagged)} — judge which hold non-obvious claims`, forJudgment: true };
     }
 
     // VAL-FR-05 · DM-05 (DOC-025) — every fragment due for the room was created or changed since it opened; on the full run, every
@@ -184,7 +184,7 @@ export class DocumentationEvaluators {
         const problems: Array<string> = [];
         for (const workspace of workspaces) {
             const behaviours = new Markdown(tree.read(`${workspace}/AS-BUILT.md`) ?? '').tables()[0]?.rows.map((row) => row.cells[0] ?? '') ?? [];
-            const requirements = RequirementsDocument.parse(tree.read(`${workspace}/REQUIREMENTS.md`) ?? '').requirements.map((requirement) => requirement.id);
+            const requirements = RequirementsDocument.parse(tree.read(`${workspace}/REQUIREMENTS.md`) ?? '').active.map((requirement) => requirement.id);
             for (const claim of [...behaviours.map((behaviour) => ({ key: behaviour, shown: `"${behaviour}"` })), ...requirements.map((id) => ({ key: id, shown: id }))]) {
                 const evidence = rows.get(claim.key.trim().toLowerCase());
                 if (evidence === undefined) {
