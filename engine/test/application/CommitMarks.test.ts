@@ -64,4 +64,14 @@ describe('CI-FR-14 — room moves carry their commit (OP-C2)', () => {
             (error: unknown) => error instanceof PipelineRefusal && error.code === 'uncommitted-changes');
         assert.equal(store.load(BRANCH)?.room, 'design', 'nothing moved');
     });
+
+    // ENG-FR-08-UNIT-TST-03
+    it('ENG-FR-08-UNIT-TST-03: ROADMAP.md, which Final writes with the leftover parked items, is the engine\'s and may stay uncommitted; a ROADMAP.md elsewhere is room work', () => {
+        git.edit('ROADMAP.md');
+        assert.equal(advance.execute().moved, true, 'the move itself writes ROADMAP.md');
+
+        git.edit('notes/ROADMAP.md');
+        assert.throws(() => advance.execute(), (error: unknown) => error instanceof PipelineRefusal && error.code === 'uncommitted-changes'
+            && /notes\/ROADMAP\.md/.test(error.message) && !/: ROADMAP\.md/.test(error.message));
+    });
 });

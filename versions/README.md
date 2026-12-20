@@ -1,5 +1,5 @@
 > **Status:** version ledger — the only file in `versions/` that changes after a release (one row per release).
-> **Last updated at:** 2026-12-14 · Rules: [`../distribution/REQUIREMENTS.md`](../distribution/REQUIREMENTS.md) DST-FR-13/14 (OP-D8). How to release: [`../RELEASE-PIPELINE.md`](../RELEASE-PIPELINE.md).
+> **Last updated at:** 2026-12-20 · Rules: [`../distribution/REQUIREMENTS.md`](../distribution/REQUIREMENTS.md) DST-FR-13/14 (OP-D8). How to release: [`../RELEASE-PIPELINE.md`](../RELEASE-PIPELINE.md).
 
 # Versions
 
@@ -26,4 +26,5 @@ Every `<version>.md` has these 7 sections, in this order, none empty: **Summary 
 
 | Version | Date | Bump | Summary |
 |---------|------|------|---------|
+| [v0.1.1](0.1.1.md) | 2026-12-20 | patch | Fix: ROADMAP.md written at Final is the engine's own — a run with leftover parked items can finish and merge green |
 | [v0.1.0](0.1.0.md) | 2026-12-15 | initial | First release: rule catalogue, rooms engine, harness hooks, validators, git hooks + GitHub CI, version ledger |

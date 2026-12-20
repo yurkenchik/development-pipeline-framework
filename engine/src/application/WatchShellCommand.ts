@@ -7,11 +7,10 @@ import type { SnapshotStore } from './ports/SnapshotStore.ts';
 import type { StateStore } from './ports/StateStore.ts';
 import type { WorkingTree } from './ports/WorkingTree.ts';
 import type { ShellWatchResult } from './ShellWatchResult.ts';
+import { isEngineOwned } from '../domain/EngineOwnedPaths.ts';
 import { PipelineRun } from '../domain/PipelineRun.ts';
 import { ShellCommand } from '../domain/ShellCommand.ts';
 import { GuardWrite } from './GuardWrite.ts';
-
-const ENGINE_OWNED = (path: string): boolean => path.startsWith('.pipeline/') || path === 'ROADMAP.md';
 
 // HK-FR-04 / HK-FR-05 — the Bash guard. Before: human-only engine calls are refused, otherwise the tree is snapshotted.
 // After: every path that changed is asked of the write guard; refused changes become violations. Nothing is reverted.
@@ -53,7 +52,7 @@ export class WatchShellCommand {
         const engineOnly = new ShellCommand(command).isEngineOnly();
         const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
             .filter((path) => before[path] !== after[path])
-            .filter((path) => !(engineOnly && ENGINE_OWNED(path)))
+            .filter((path) => !(engineOnly && isEngineOwned(path)))
             .sort();
         const refused: Array<WriteDecision> = changed.map((path) => this.guard.execute(path)).filter((decision) => !decision.allowed);
         return { unchecked: false, refused, violations: this.record(refused, command) };

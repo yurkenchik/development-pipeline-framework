@@ -4,11 +4,11 @@ import type { HostProfile } from './HostProfile.ts';
 import type { RoomId } from './RoomId.ts';
 import type { RoomMark } from './RoomMark.ts';
 import type { RoomModel } from './RoomModel.ts';
+import { isEngineOwned } from './EngineOwnedPaths.ts';
 import { WritePolicy } from './WritePolicy.ts';
 
 // Not the room's to decide: the engine's own state and the human's hook settings (reviewed, OP-C1).
 const NOT_ROOM_PATHS: ReadonlyArray<string> = ['.claude/settings.json', '.claude/settings.local.json'];
-const ENGINE_OWNED = '.pipeline/';
 // DST-FR-08 — the committed git hooks are wiring: reviewed (CODEOWNERS) and drift-checked, not room work.
 const WIRING = '.githooks/';
 const REQUIREMENTS = 'REQUIREMENTS.md';
@@ -45,7 +45,7 @@ export class CommitRooms {
         return commits.flatMap((commit, index) => {
             const segment = this.segmentOf(index, marks);
             return commit.paths
-                .filter((path) => !path.startsWith(ENGINE_OWNED) && !path.startsWith(WIRING) && !NOT_ROOM_PATHS.includes(path))
+                .filter((path) => !isEngineOwned(path) && !path.startsWith(WIRING) && !NOT_ROOM_PATHS.includes(path))
                 .flatMap((path) => this.check(commit, path, segment, requirementsChange));
         });
     }
@@ -83,7 +83,7 @@ export class CommitRooms {
             return this.model.alwaysWritablePaths().includes(path) ? [] : [`${commit.sha}: ${path} — before RunStart passed, only ${this.model.alwaysWritablePaths().join(', ')} is committed`];
         }
         if (segment.kind === 'complete') {
-            return [`${commit.sha}: ${path} — the run is complete; nothing but .pipeline/ is committed after it`];
+            return [`${commit.sha}: ${path} — the run is complete; nothing but the engine's own paths (.pipeline/, ROADMAP.md) is committed after it`];
         }
         const room = segment.room;
         const decision = this.policy.decide({

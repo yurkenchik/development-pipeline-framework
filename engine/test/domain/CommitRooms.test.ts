@@ -45,6 +45,21 @@ describe('CI-FR-05 — each commit stays inside the room that was open when it w
         assert.match(rooms.problems(after, MARKS).join('\n'), /x7: src\/main\/Feed\.ts — the run is complete/);
     });
 
+    // ENG-FR-08-UNIT-TST-04
+    it('ENG-FR-08-UNIT-TST-04: ROADMAP.md is the engine\'s own — committed at Final or after the run completed, it is not room work; only the root file is', () => {
+        const base = [
+            { sha: 'p0', paths: ['pipeline.profile'] },
+            { sha: 'r1', paths: ['docs/news-feed/REQUIREMENTS.md'] },
+            { sha: 'd2', paths: ['docs/news-feed/system-design.md'] },
+            { sha: 'a3', paths: ['docs/news-feed/ARCHITECTURE.md'] },
+            { sha: 't4', paths: ['src/test/Feed.test.ts'] },
+            { sha: 't5', paths: ['src/main/Feed.ts'] },
+        ];
+        assert.deepEqual(rooms.problems([...base, { sha: 'f6', paths: ['ROADMAP.md', '.pipeline/state/feature--news-feed.json'] }], MARKS), []);
+        assert.deepEqual(rooms.problems([...base.slice(0, 2), { sha: 'd2', paths: ['docs/news-feed/system-design.md', 'ROADMAP.md'] }, ...base.slice(3)], MARKS), []);
+        assert.match(rooms.problems([...base, { sha: 'x6', paths: ['notes/ROADMAP.md'] }], MARKS).join('\n'), /x6: notes\/ROADMAP\.md — the run is complete; nothing but the engine's own paths/);
+    });
+
     // CI-FR-05-UNIT-TST-03
     it('CI-FR-05-UNIT-TST-03: a mark that is not on the branch (history rewritten) or out of order fails, and nothing is attributed', () => {
         const lost: ReadonlyArray<RoomMark> = [...MARKS.slice(0, 2), { event: 'advance', position: null, room: 'design', head: 'deadbee' }, ...MARKS.slice(3)];
