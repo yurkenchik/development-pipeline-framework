@@ -133,6 +133,19 @@ describe('HK-FR-04 / HK-FR-05 — watching a Bash command', () => {
         assert.deepEqual(same.refused.map((decision) => decision.path), ['src/main/Feed.ts'], 'HEAD did not move: matching HEAD excuses nothing');
     });
 
+    // B7-UNIT-TST-01
+    it('B7-UNIT-TST-01: a snapshot taken by an older engine (no HEAD in it) counts HEAD as maybe moved — the upgrade merge is not charged for files equal to the new HEAD', () => {
+        tree.files = { '.pipeline/framework.lock': 'v0.1.1' };
+        assert.equal(watch.before('toolu_1', 'git merge main'), null);
+        const old = snapshots.saved.get('toolu_1') ?? {};
+        snapshots.saved.set('toolu_1', Object.fromEntries(Object.entries(old).filter(([key]) => key !== '\u0000HEAD')));
+        git.commit('e00e000000000000000000000000000000000000');
+        tree.files = { '.pipeline/framework.lock': 'v0.2.0', 'build.gradle': 'written by the agent' };
+        tree.atHead = new Set(['.pipeline/framework.lock']);
+        const merged = watch.after('toolu_1', 'git merge main');
+        assert.deepEqual(merged.refused.map((decision) => decision.path), ['build.gradle']);
+    });
+
     // HK-FR-05-UNIT-TST-07
     it('HK-FR-05-UNIT-TST-07: engine state changed by a command that is not a plain engine call is refused with the reason it was not trusted', () => {
         const result = run('pipeline advance | tee log.txt', () => {

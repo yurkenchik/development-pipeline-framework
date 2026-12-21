@@ -2,6 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// B8 — a run's own commit range, `<start>..<end>` (full hashes), as `runRange` gives it.
+const RANGE = /^([0-9a-f]{40})\.\.([0-9a-f]{40})$/;
+
 // VAL-FR-02 / OP-V4 — what git knows about the host's files: a file's versions, and what changed on the branch.
 export class GitFileHistory {
     private readonly root: string;
@@ -24,10 +27,30 @@ export class GitFileHistory {
         return versions;
     }
 
+    // B8 — a run's own commit range, for checking a run from another branch that is already in this tree (merged):
+    // from the parent of the commit that added its state file to the last commit that changed it. Holds through merge,
+    // squash and rebase merges. Null when the state file is not in HEAD's history or was added by a root commit.
+    public runRange(branchSlug: string): string | null {
+        const path = `.pipeline/state/${branchSlug}.json`;
+        const added = this.git(['log', '--diff-filter=A', '--format=%H', '--reverse', '--', path])?.split('\n')[0]?.trim();
+        const last = this.git(['log', '-1', '--format=%H', '--', path])?.trim();
+        if (added === undefined || added.length === 0 || last === undefined || last.length === 0) {
+            return null;
+        }
+        const from = this.git(['rev-parse', '--verify', '--quiet', `${added}^`])?.trim();
+        return from === undefined || from.length === 0 ? null : `${from}..${last}`;
+    }
+
     // Paths changed since the merge-base with `base` (committed, staged, unstaged, untracked); null when there is no merge-base.
+    // For a run range (B8): the paths the run's own commits changed — its branch line, without merges it took in.
     public changedSince(base: string): ReadonlySet<string> | null {
-        const mergeBase = this.git(['merge-base', 'HEAD', base])?.trim();
-        if (mergeBase === undefined || mergeBase.length === 0) {
+        const range = RANGE.exec(base);
+        if (range !== null) {
+            const paths = this.git(['log', '--first-parent', '--no-merges', '--format=', '--name-only', base]) ?? '';
+            return new Set(paths.split('\n').filter((path) => path.length > 0));
+        }
+        const mergeBase = this.mergeBase(base);
+        if (mergeBase === null) {
             return null;
         }
         const tracked = this.git(['diff', '--name-only', mergeBase]) ?? '';
@@ -37,11 +60,8 @@ export class GitFileHistory {
 
     // VAL-FR-05 — the file as it was at the merge-base with `base`; null when absent there or there is no merge-base.
     public atMergeBase(base: string, path: string): string | null {
-        const mergeBase = this.git(['merge-base', 'HEAD', base])?.trim();
-        if (mergeBase === undefined || mergeBase.length === 0) {
-            return null;
-        }
-        return this.git(['show', `${mergeBase}:${path}`]);
+        const mergeBase = this.mergeBase(base);
+        return mergeBase === null ? null : this.git(['show', `${mergeBase}:${path}`]);
     }
 
     // VAL-FR-05 — ISO time of the last commit touching the path; null when never committed.
@@ -63,8 +83,9 @@ export class GitFileHistory {
 
     // VAL-FR-09 · TS-09 — ISO time of the first commit after the merge-base with `base` touching the path; null when none.
     public firstCommitTimeSince(base: string, path: string): string | null {
-        const mergeBase = this.git(['merge-base', 'HEAD', base])?.trim();
-        const range = mergeBase === undefined || mergeBase.length === 0 ? 'HEAD' : `${mergeBase}..HEAD`;
+        const runRange = RANGE.exec(base);
+        const mergeBase = this.mergeBase(base);
+        const range = runRange !== null ? base : mergeBase === null ? 'HEAD' : `${mergeBase}..HEAD`;
         const time = this.git(['log', '--reverse', '--format=%cI', range, '--', path])?.split('\n')[0]?.trim();
         return time === undefined || time.length === 0 ? null : new Date(time).toISOString();
     }
@@ -72,6 +93,16 @@ export class GitFileHistory {
     // VAL-FR-05 — the path has uncommitted changes (modified, staged, or untracked).
     public isDirty(path: string): boolean {
         return (this.git(['status', '--porcelain', '--untracked-files=all', '--', path]) ?? '').trim().length > 0;
+    }
+
+    // The merge-base with `base`; for a run range, where the run started.
+    private mergeBase(base: string): string | null {
+        const range = RANGE.exec(base);
+        if (range !== null) {
+            return range[1] as string;
+        }
+        const mergeBase = this.git(['merge-base', 'HEAD', base])?.trim();
+        return mergeBase === undefined || mergeBase.length === 0 ? null : mergeBase;
     }
 
     private git(args: ReadonlyArray<string>): string | null {

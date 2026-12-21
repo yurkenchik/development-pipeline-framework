@@ -93,5 +93,28 @@ describe('ENG-FR-08 · CI-FR-05 · CI-FR-14 — leftover parked items reach ROAD
         const ci = pipeline(host, 'ci');
         assert.equal(ci.status, 0, ci.stdout + ci.stderr);
         assert.match(ci.stdout, /GatePassed\s+Commit rooms: \d+ commit\(s\), each inside its room/);
+
+        // B8-E2E-TST-01 — merged into main, the run is re-checked from a later branch against its own commits.
+        const requirements = spawnSync('git', ['ls-files', '*REQUIREMENTS.md'], { cwd: host, encoding: 'utf8' }).stdout.trim();
+        const mainBefore = spawnSync('git', ['rev-parse', 'main'], { cwd: host, encoding: 'utf8' }).stdout.trim();
+        // A squash merge is not covered: it folds REQUIREMENTS.md's history into one commit, so RC-09's rounds cannot be re-read.
+        for (const merge of ['merge commit', 'rebase']) {
+            git(host, 'checkout', '-q', 'main');
+            git(host, 'reset', '-q', '--hard', mainBefore);
+            if (merge === 'rebase') {
+                git(host, 'merge', '-q', '--ff-only', BRANCH);
+            } else {
+                git(host, '-c', 'user.email=t@t', '-c', 'user.name=t', 'merge', '-q', '--no-ff', '--no-verify', '-m', 'Merged analysis/news-feed', BRANCH);
+            }
+            git(host, 'checkout', '-q', '-B', 'infra/next');
+            const later = pipeline(host, 'check');
+            assert.equal(later.status, 0, `${merge}: the merged run stays green on a later branch that did not touch it\n${later.stdout}${later.stderr}`);
+            assert.doesNotMatch(later.stdout, /changed on this branch/);
+        }
+        const text = readFileSync(join(host, requirements), 'utf8');
+        writeFileSync(join(host, requirements), text.replace(/^- \*\*Acceptance:\*\*.*\n/m, ''));
+        const broken = pipeline(host, 'check');
+        assert.notEqual(broken.status, 0, 'a later change that breaks the merged run is still caught (SKL-FR-01)');
+        assert.match(broken.stdout, /RC-04 .*GateFailed/);
     });
 });

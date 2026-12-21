@@ -5,6 +5,7 @@ import type { CheckEvaluator } from '../../application/ports/CheckEvaluator.ts';
 import type { CheckKind } from '../../domain/CheckKind.ts';
 import type { CommandResult } from '../../domain/CommandResult.ts';
 import type { EvaluationContext } from '../../domain/EvaluationContext.ts';
+import { scopeOf } from '../../domain/EvaluationContext.ts';
 import type { KindResult } from '../../domain/KindResult.ts';
 import type { ContextInventory } from './architecture/ContextInventory.ts';
 import type { InventoryRow } from './architecture/InventoryRow.ts';
@@ -284,7 +285,7 @@ export class ArchitectureEvaluators {
         if (context.docsHome === null) {
             return { verdict: 'GateFailed', detail: 'pipeline.profile names no Documentation home' };
         }
-        const tree = new DocsTree(context.hostRoot, context.docsHome, context.profile?.baseBranch ?? 'main');
+        const tree = new DocsTree(context.hostRoot, context.docsHome, scopeOf(context));
         const docs = tree.branchWorkspaces().map((workspace) => `${workspace}/ARCHITECTURE.md`).filter((path) => tree.exists(path))
             .map((path) => ({ path, doc: new ArchitectureDocument(tree.read(path) ?? '') }));
         if (docs.length === 0) {

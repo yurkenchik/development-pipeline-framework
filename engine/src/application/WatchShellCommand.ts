@@ -57,7 +57,9 @@ export class WatchShellCommand {
         const engineOnly = why === null;
         // A command that moved HEAD (checkout, switch, merge, pull) rewrites files to the new HEAD's content: git wrote
         // those, not the agent. What the moved-to commits contain is judged per commit by CommitRooms (pre-push, CI).
-        const headMoved = headBefore !== undefined && headBefore !== (this.git.head() ?? '');
+        // B7 — a snapshot without HEAD was taken by an older engine (the command itself changed the pinned version, as
+        // merging an upgrade does): HEAD may have moved, so a file equal to the new HEAD is not charged either.
+        const headMoved = headBefore === undefined || headBefore !== (this.git.head() ?? '');
         const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
             .filter((path) => before[path] !== after[path])
             .filter((path) => !(engineOnly && isEngineOwned(path)))

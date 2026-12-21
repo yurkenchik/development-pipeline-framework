@@ -47,6 +47,8 @@ Audits **every run** whose state is in the tree (OP-S1), over the tree as it is 
 - a **completed** run (a merged feature) — RunStart, every room's gate and documentation pass (the last one full), then Final: a later change that breaks an earlier feature is caught;
 - an **unfinished** run — RunStart and the rooms it has already passed (a room not reached yet has nothing to check);
 - a run whose RunStart never passed — RunStart only.
+A run from another branch (merged into this tree) is scoped to its **own commits**: whatever "changed on this branch" means to a check is read from its range, from the parent of the commit that added its state file to the last commit that changed it, not from the current branch's diff. Its documents are still read from the tree as it is now (B8). Merge with a merge commit or a rebase: a squash folds `REQUIREMENTS.md`'s history into one commit, and RC-09's re-validation rounds cannot be re-read.
+- **Tests:** `B8-E2E-TST-01` (merged by merge commit and by rebase, checked from a later branch; a later change that breaks it still fails)
 
 Read-only: no move, no record; reports go to a scratch folder, and run records are not asked (as in `ci`, FW-DEC-16). One `ValidationRun::Check` report: per run, one line per gate, then each failed gate's report. No runs → passes. Exit 0 all passed / 1 something failed / 2 cannot run.
 

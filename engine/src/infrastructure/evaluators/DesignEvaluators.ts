@@ -1,6 +1,7 @@
 import type { CheckEvaluator } from '../../application/ports/CheckEvaluator.ts';
 import type { CheckKind } from '../../domain/CheckKind.ts';
 import type { EvaluationContext } from '../../domain/EvaluationContext.ts';
+import { scopeOf } from '../../domain/EvaluationContext.ts';
 import type { KindResult } from '../../domain/KindResult.ts';
 import type { InventoryRow } from './architecture/InventoryRow.ts';
 import { ArchitectureDocument } from './architecture/ArchitectureDocument.ts';
@@ -73,7 +74,7 @@ export class DesignEvaluators {
     // UNSOUND or NOT-READY fails. An uncited finding is dropped, never gated on. The findings themselves are the judgment part.
     private passes(context: EvaluationContext): Array<string> {
         const folder = `.pipeline/evidence/${context.branchSlug}/system-design`;
-        const tree = new DocsTree(context.hostRoot, context.docsHome ?? 'docs', context.profile?.baseBranch ?? 'main');
+        const tree = new DocsTree(context.hostRoot, context.docsHome ?? 'docs', scopeOf(context));
         const problems: Array<string> = [];
         for (const pass of PASSES) {
             const path = `${folder}/pass-${pass}.md`;
@@ -229,7 +230,7 @@ export class DesignEvaluators {
                 if (context.docsHome === null) {
                     return { verdict: 'GateFailed', detail: 'pipeline.profile names no Documentation home' };
                 }
-                const tree = new DocsTree(context.hostRoot, context.docsHome, context.profile?.baseBranch ?? 'main');
+                const tree = new DocsTree(context.hostRoot, context.docsHome, scopeOf(context));
                 const paths = tree.branchWorkspaces().map((workspace) => `${workspace}/system-design.md`).filter((path) => tree.exists(path));
                 if (paths.length === 0) {
                     return { verdict: 'GateFailed', detail: `no system-design.md under ${tree.home}/ changed on this branch (since its merge-base with ${tree.base})` };

@@ -1,6 +1,7 @@
 import type { CheckEvaluator } from '../../application/ports/CheckEvaluator.ts';
 import type { CheckKind } from '../../domain/CheckKind.ts';
 import type { EvaluationContext } from '../../domain/EvaluationContext.ts';
+import { scopeOf } from '../../domain/EvaluationContext.ts';
 import type { KindResult } from '../../domain/KindResult.ts';
 import type { RequirementsCheck } from './RequirementsCheck.ts';
 import { RequirementsWorkspace } from './RequirementsWorkspace.ts';
@@ -21,7 +22,7 @@ export class RequirementsDocEvaluator implements CheckEvaluator {
         if (context.docsHome === null) {
             return { verdict: 'GateFailed', detail: 'pipeline.profile names no Documentation home' };
         }
-        const workspace = new RequirementsWorkspace(context.hostRoot, context.docsHome, context.profile?.baseBranch ?? 'main');
+        const workspace = new RequirementsWorkspace(context.hostRoot, context.docsHome, scopeOf(context));
         const docs = workspace.branch();
         if (docs.length === 0) {
             return { verdict: 'GateFailed', detail: workspace.describe() };

@@ -4,6 +4,7 @@ import type { CheckKind } from '../../domain/CheckKind.ts';
 import type { CommandResult } from '../../domain/CommandResult.ts';
 import type { CoverageSet } from '../../domain/CoverageSet.ts';
 import type { EvaluationContext } from '../../domain/EvaluationContext.ts';
+import { scopeOf } from '../../domain/EvaluationContext.ts';
 import type { KindResult } from '../../domain/KindResult.ts';
 import type { RunRecord } from '../../domain/RunRecord.ts';
 import { CoverageSets } from '../../domain/CoverageSets.ts';
@@ -330,7 +331,7 @@ export class TestingEvaluators {
 
     private view(context: EvaluationContext): TestingView {
         const profile = context.profile;
-        const base = profile?.baseBranch ?? 'main';
+        const base = scopeOf(context);
         const trace = profile === null ? new TraceScanner(context.hostRoot, { docsHome: context.docsHome, testGlobs: [], productionGlobs: [] } as never) : new TraceScanner(context.hostRoot, profile);
         const workspace = new RequirementsWorkspace(context.hostRoot, context.docsHome ?? 'docs', base);
         const branchDocs = workspace.branch();

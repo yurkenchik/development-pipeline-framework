@@ -47,6 +47,7 @@ import { FileHumanRecords } from '../infrastructure/FileHumanRecords.ts';
 import { FilePassedCommits } from '../infrastructure/FilePassedCommits.ts';
 import { FrameworkGeneratedFiles } from '../infrastructure/FrameworkGeneratedFiles.ts';
 import { GitBranchHistory } from '../infrastructure/GitBranchHistory.ts';
+import { GitFileHistory } from '../infrastructure/GitFileHistory.ts';
 import { GitHooksInstaller } from '../infrastructure/GitHooksInstaller.ts';
 import { GitStagedChange } from '../infrastructure/GitStagedChange.ts';
 import { FileHostWiring } from '../infrastructure/FileHostWiring.ts';
@@ -593,7 +594,12 @@ class CommandLine {
         const profile = this.profileOf(root);
         return new ConstraintGateRunner(model, this.catalogue(), new EvaluatorRegistry(new DefaultEvaluators(REGISTRY_JSON, hookSettings(root), model).all()), new FileJudgmentStore(root),
             new FileResolutionStore(root), reports, clock,
-            (run, full) => ({ hostRoot: root, branchSlug: run.branch.replaceAll('/', '--'), run, docsHome: profile?.docsHome ?? null, full, profile, ci }));
+            (run, full) => {
+                const branchSlug = run.branch.replaceAll('/', '--');
+                // B8 — a run from another branch (merged into this tree) is scoped to its own commits, not to this branch's diff.
+                const base = run.branch === new GitCliRepository(root).currentBranch() ? undefined : new GitFileHistory(root).runRange(branchSlug) ?? undefined;
+                return { hostRoot: root, branchSlug, run, docsHome: profile?.docsHome ?? null, full, profile, ci, ...(base === undefined ? {} : { base }) };
+            });
     }
 
     private profileOf(root: string): PipelineProfile | null {
