@@ -1,5 +1,5 @@
 > **Status:** room brief · **Milestone 3.** Spec: [`../ROOMS.md`](../ROOMS.md).
-> **Last updated at:** 2026-11-17
+> **Last updated at:** 2026-12-26
 
 # Architecture room
 
@@ -17,7 +17,7 @@
 
 ## Human-only steps
 
-- `architecture-approval.md`: names the one-way decisions the human settled, and is newer than the doc's last change (ARC-171). This room cannot pass without it.
+- `pipeline approve`, once `ARCHITECTURE.md` is committed: shows the one-way decisions, then approves the document as it is now (ARC-171). Any later edit needs a new approval. This room cannot pass without it.
 - Resolutions of each `NeedsConsideration` and each `TradeOffApplied` reason.
 
 ## How to work

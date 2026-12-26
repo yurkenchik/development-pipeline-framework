@@ -16,7 +16,8 @@
       "milestone": 2,
       "gate": "SystemDesign",
       "brief": "milestones/07-orchestrator/rooms/design.md",
-      "evidenceStage": "system-design"
+      "evidenceStage": "system-design",
+      "approval": { "constraint": "SD-02", "document": "system-design.md" }
     },
     "architecture": {
       "kind": "room",
@@ -24,7 +25,8 @@
       "milestone": 3,
       "gate": "Architecture",
       "brief": "milestones/07-orchestrator/rooms/architecture.md",
-      "evidenceStage": "architecture"
+      "evidenceStage": "architecture",
+      "approval": { "constraint": "AR-21", "document": "ARCHITECTURE.md" }
     },
     "testing": {
       "kind": "room",

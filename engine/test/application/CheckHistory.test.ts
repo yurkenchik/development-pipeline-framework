@@ -66,7 +66,7 @@ describe('CI-FR-05..10 — the history checks only CI can make', () => {
         branch = new FakeBranchHistory('b0');
         suite = new ScriptedCommitSuite();
         cache = new MemoryPassedCommits();
-        check = (snapshot = run) => new CheckHistory(model, branch, suite, cache, new StaticHumanRecords(['requirements-compliance RC-04 as passed: checked by hand']))
+        check = (snapshot = run) => new CheckHistory(model, branch, suite, cache, new StaticHumanRecords(['requirements-compliance RC-04 as passed: checked by hand'], ['system-design SD-02 approved: docs/news-feed/system-design.md']))
             .execute(snapshot, DEFAULT_PROFILE);
     });
 
@@ -142,6 +142,7 @@ describe('CI-FR-05..10 — the history checks only CI can make', () => {
         assert.equal(human.verdict, 'GatePassed');
         assert.match(human.summary, /ESC-001 Architecture → Design: port missing/);
         assert.match(human.summary, /RC-04 as passed: checked by hand/);
+        assert.match(human.summary, /SD-02 approved: docs\/news-feed\/system-design\.md/);
         assert.match(human.summary, /\.pipeline\/attestations\/feature--news-feed\/architecture\/approval\.md/);
         assert.match(human.summary, /pipeline\.profile/);
     });

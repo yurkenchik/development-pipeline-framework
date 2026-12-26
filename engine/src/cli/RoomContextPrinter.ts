@@ -8,7 +8,7 @@ const LIMIT = 9_500;
 const DRIFT_RULE = 'Drift (FW-DEC-29): deciding or producing something that belongs to another room is drift; reading and asking to understand never is. '
     + 'When it happens, say so in one line, offer to park it for a later room (pipeline park "<item>" --for <room>; an earlier room is an Escape the human decides), '
     + 'and log the flag: pipeline drift "<summary>" --belongs <room>.';
-const HUMAN_ONLY = "Human-only: 'pipeline escape' and 'pipeline resolve' are the human's to run in their own terminal. Propose them, never run them.";
+const HUMAN_ONLY = "Human-only: 'pipeline approve', 'pipeline escape' and 'pipeline resolve' are the human's to run in their own terminal. Propose them, never run them.";
 
 // HK-FR-06 / HK-FR-07 — the text the session-start and user-prompt-submit hooks put in front of the agent.
 export class RoomContextPrinter {

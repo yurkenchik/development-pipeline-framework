@@ -44,7 +44,6 @@ describe('VAL-BR-01 — Requirements and its documentation pass, walked for real
         const attestations = join(host, '.pipeline', 'attestations', 'feature--news-feed', 'requirements-compliance');
         mkdirSync(attestations, { recursive: true });
         writeFileSync(join(attestations, 'narration.md'), 'The reader opens the feed and sees only published articles.\n');
-        writeFileSync(join(attestations, 'shared-understanding.md'), 'Confirmed 2026-12-09.\n');
         for (const id of ['RC-03', 'RC-05', 'RC-10', 'RC-11', 'RC-12', 'RC-13', 'RC-14', 'RC-15', 'RC-16', 'DM-04', 'DM-07', 'DM-08', 'DM-09', 'DM-10']) {
             assert.equal(pipeline(host, 'judge', id, '--pass').status, 0, id);
         }

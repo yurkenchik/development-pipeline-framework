@@ -92,7 +92,7 @@ describe('SKL — the skills say only what the engine does', () => {
         const wrong: Array<string> = [];
         for (const file of SKILLS.flatMap(files)) {
             for (const line of readFileSync(file, 'utf8').split('\n')) {
-                if (/pipeline (escape|resolve|upgrade)\b/.test(line) && !/human/i.test(line)) {
+                if (/pipeline (approve|escape|resolve|upgrade)\b/.test(line) && !/human/i.test(line)) {
                     wrong.push(`${relative(FRAMEWORK, file)}: ${line.trim()}`);
                 }
                 if (/manual mode|mode=manual|until the engine exists/i.test(line)) {
@@ -108,7 +108,7 @@ describe('SKL — the skills say only what the engine does', () => {
         const text = readFileSync(join(FRAMEWORK, 'skills', 'cl-pipeline-check', 'SKILL.md'), 'utf8');
         assert.match(text, /Run `pipeline check`/);
         assert.match(text, /NeedsConsideration/);
-        const changing = text.split('\n').filter((line) => /pipeline (init|advance|judge|park|drift|slice|test|align|escape|resolve)\b/.test(line) && !/\bnot\b/.test(line));
+        const changing = text.split('\n').filter((line) => /pipeline (init|advance|judge|park|drift|slice|test|align|approve|escape|resolve)\b/.test(line) && !/\bnot\b/.test(line));
         assert.deepEqual(changing, []);
     });
 

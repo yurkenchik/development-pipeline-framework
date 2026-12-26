@@ -1,6 +1,7 @@
 import type { BranchType } from './BranchType.ts';
 import type { BranchTypeDefinition } from './BranchTypeDefinition.ts';
 import type { FragmentsDefinition } from './FragmentsDefinition.ts';
+import type { RoomApproval } from './RoomApproval.ts';
 import type { RoomDefinition } from './RoomDefinition.ts';
 import type { RoomId } from './RoomId.ts';
 import type { RoomModelData } from './RoomModelData.ts';
@@ -110,6 +111,15 @@ export class RoomModel {
 
     public evidenceStage(room: RoomId): string {
         return this.room(room).evidenceStage;
+    }
+
+    // ENG-FR-20 — what the human approves in the room; null when the room has no approval.
+    public approvalOf(room: RoomId): RoomApproval | null {
+        return this.room(room).approval ?? null;
+    }
+
+    public approvalRooms(): ReadonlyArray<string> {
+        return this.roomIds().filter((room) => this.approvalOf(room) !== null).map((room) => this.title(room));
     }
 
     public productionWritesAllowed(type: BranchType): boolean {

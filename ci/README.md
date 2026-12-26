@@ -64,6 +64,6 @@ On a clean `infra/` branch: `.pipeline/bin/pipeline upgrade <version|latest>`, r
 
 - One annotation per failed check on the PR.
 - A job summary with a table of every check and the full report of each failed gate.
-- A "For the reviewer" section listing escalations, trade-offs and attestations.
+- A "For the reviewer" section listing approvals, escalations, trade-offs and attestations.
 - A warning (never a failure) when a newer framework release is out, with what changed.
 - Exit code 2 means the engine could not judge, for example because of a broken profile. That is a failure, never a pass.

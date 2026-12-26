@@ -110,4 +110,17 @@ describe('CI-FR-05 / CI-FR-07 / CI-FR-10 — reading the branch from git', () =>
         ]);
         assert.deepEqual(new FileHumanRecords(host).resolutions('feature--other'), []);
     });
+
+    // ENG-FR-20-UNIT-TST-06
+    it('ENG-FR-20-UNIT-TST-06: every approval on the branch is listed for the reviewer, with its decisions and note', () => {
+        const host = mkdtempSync(join(tmpdir(), 'pipeline-human-'));
+        const approval = { documents: [{ path: 'docs/news-feed/system-design.md', blob: 'b' }], decisions: ['NEWS-DEC-02'], note: 'as discussed', at: 't' };
+        write(host, '.pipeline/attestations/feature--news-feed/system-design/approval.json', JSON.stringify({ constraintId: 'SD-02', ...approval }));
+        write(host, '.pipeline/attestations/feature--news-feed/architecture/approval.json', JSON.stringify({ constraintId: 'AR-21', ...approval, decisions: [], note: null }));
+        assert.deepEqual(new FileHumanRecords(host).approvals('feature--news-feed'), [
+            'architecture AR-21 approved: docs/news-feed/system-design.md; one-way decisions: none listed',
+            'system-design SD-02 approved: docs/news-feed/system-design.md; one-way decisions: NEWS-DEC-02; note: as discussed',
+        ]);
+        assert.deepEqual(new FileHumanRecords(host).resolutions('feature--news-feed'), []);
+    });
 });

@@ -1,5 +1,5 @@
 > **Status:** room brief · **Milestone 2.** Spec: [`../ROOMS.md`](../ROOMS.md).
-> **Last updated at:** 2026-11-17
+> **Last updated at:** 2026-12-26
 
 # Design room
 
@@ -16,7 +16,8 @@
 ## Human-only steps
 
 - The design itself is the human's. The AI validates and asks; it does not draw the design.
-- `design-authorship.md` and the resolution of each correction.
+- `pipeline approve`, once `system-design.md` is committed: approves the design as it is now (DSN-006). Any later edit needs a new approval.
+- The resolution of each correction.
 
 ## How to work
 

@@ -14,7 +14,7 @@ Split, sharpen, and validate every requirement to a production-ready bar **befor
 
 ## Gate to pass
 
-Every requirement classified + ID'd + re-validated; open questions resolved; the human narrated the scenarios and confirmed shared understanding. The gate is defined constraint-by-constraint in [`CONSTRAINTS.md`](./CONSTRAINTS.md) and run as `ValidationRun::RequirementsCompliance`. Trace to tests and code and the 95% coverage bar need code, so they gate at Milestone 5 (`earliest_milestone`), not here.
+Every requirement classified + ID'd + re-validated; open questions resolved; the human narrated the scenarios and confirmed the shared understanding in the re-validation rounds. The gate is defined constraint-by-constraint in [`CONSTRAINTS.md`](./CONSTRAINTS.md) and run as `ValidationRun::RequirementsCompliance`. Trace to tests and code and the 95% coverage bar need code, so they gate at Milestone 5 (`earliest_milestone`), not here.
 
 ## Planned files
 

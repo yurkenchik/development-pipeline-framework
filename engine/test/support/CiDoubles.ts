@@ -33,12 +33,18 @@ export class MemoryPassedCommits implements PassedCommits {
 // Test double for the HumanRecords port.
 export class StaticHumanRecords implements HumanRecords {
     private readonly lines: ReadonlyArray<string>;
+    private readonly approved: ReadonlyArray<string>;
 
-    public constructor(lines: ReadonlyArray<string> = []) {
+    public constructor(lines: ReadonlyArray<string> = [], approved: ReadonlyArray<string> = []) {
         this.lines = lines;
+        this.approved = approved;
     }
 
     public resolutions(): ReadonlyArray<string> {
         return this.lines;
+    }
+
+    public approvals(): ReadonlyArray<string> {
+        return this.approved;
     }
 }

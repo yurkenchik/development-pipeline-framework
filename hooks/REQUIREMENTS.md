@@ -28,7 +28,7 @@ The hooks are thin. Each one is a `pipeline hook <event>` command of the same en
 - **Linked to:** FW-DEC-26, ROOMS §2
 
 ### HK-BR-02: Human-only steps stay human-only
-`escape` and `resolve` can't be run by the agent, and the agent can't write attestations, run state or run records.
+`approve`, `escape` and `resolve` can't be run by the agent, and the agent can't write attestations, run state or run records.
 - **Acceptance:** each is refused from the agent with a reason that tells the human what to type.
 - **Tests:** `HK-BR-02-E2E-TST-01`
 - **Linked to:** FW-DEC-27, OP-2 (engine)
@@ -68,7 +68,7 @@ Any engine exception, unparseable stdin, or a write tool with no path → exit 2
 ### Slice H2 — Bash guard
 
 ### HK-FR-04: Human-only commands are refused from Bash
-A Bash command that invokes the engine with `escape` or `resolve` is denied, whatever the spelling (`node …/cli.ts`, `pipeline`, env prefixes, `&&` chains, `sh -c`). The reason names the command the human should type themselves (in their own terminal).
+A Bash command that invokes the engine with `approve`, `escape` or `resolve` is denied, whatever the spelling (`node …/cli.ts`, `pipeline`, env prefixes, `&&` chains, `sh -c`). The reason names the command the human should type themselves (in their own terminal).
 A heredoc's body is text, not a command (a file being written that mentions these words is not a call), unless the heredoc feeds a shell (`bash`, `sh`, `eval`, `source`, …).
 - **Tests:** `HK-FR-04-UNIT-TST-01` (spellings), `HK-FR-04-UNIT-TST-02` (allowed commands pass: `status`, `advance`, `park`, `judge`, `gate`, `slice start`, `test`, `align`, `can-write`), `HK-FR-04-UNIT-TST-03` (heredoc bodies)
 

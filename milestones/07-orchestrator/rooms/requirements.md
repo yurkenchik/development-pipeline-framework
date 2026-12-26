@@ -1,5 +1,5 @@
 > **Status:** room brief · **Milestone 1.** Spec: [`../ROOMS.md`](../ROOMS.md).
-> **Last updated at:** 2026-11-17
+> **Last updated at:** 2026-12-26
 
 # Requirements room
 
@@ -17,7 +17,7 @@
 
 - Sharp questions answered **first**, before the AI proposes requirements.
 - `narration.md`: the human narrates the happy path and the top failure paths **unaided**.
-- `shared-understanding.md`: written after the last requirement edit. Any later edit makes it stale.
+- At least two re-validation rounds of every requirement, after its last edit. An edit resets them (RC-09).
 
 ## How to work
 

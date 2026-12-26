@@ -28,6 +28,11 @@ export type RefusalCode =
     | 'resolve-proven-failure'
     | 'tradeoff-on-blocking'
     | 'run-not-open'
+    // ENG-FR-20 — `pipeline approve`.
+    | 'approve-wrong-room'
+    | 'approve-no-document'
+    | 'approve-uncommitted'
+    | 'approve-needs-terminal'
     | 'not-in-testing'
     | 'no-open-slice'
     | 'slice-already-open'

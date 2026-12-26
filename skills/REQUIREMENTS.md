@@ -61,7 +61,7 @@ The pre-push git hook runs `pipeline check` after `ci --in-progress` (OP-S1: "on
 Session start already shows the room (G2). The skill's loop becomes: `pipeline status` → do the room's work (its brief, its guides) → `pipeline judge` each judgment constraint → `pipeline gate` → fix → `pipeline advance`. Testing: `pipeline slice start <ID>` → `pipeline test` → `pipeline align`. Off-room ideas: `pipeline park`; drift: `pipeline drift`.
 
 ### SKL-FR-03: Human-only, stated plainly
-`resolve`, `escape`, attestations and `upgrade` are the human's. The skill proposes and prints the exact command for the human to run; it never runs them (the harness hooks refuse them anyway, OP-2).
+`approve`, `resolve`, `escape`, attestations and `upgrade` are the human's. The skill proposes and prints the exact command for the human to run; it never runs them (the harness hooks refuse them anyway, OP-2).
 
 ### SKL-FR-04: Fail closed instead of a manual mode
 If `pipeline` can't run, the skill stops and shows the error. The "manual mode" section goes (OP-S6).

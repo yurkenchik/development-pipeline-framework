@@ -13,6 +13,11 @@ export class GitFileHistory {
         this.root = root;
     }
 
+    // B9 — the commit a run's own range ends at; null when `base` is a branch, not a range.
+    public static rangeEnd(base: string): string | null {
+        return RANGE.exec(base)?.[2] ?? null;
+    }
+
     // Oldest first: every committed version of the file in HEAD's history, then the working tree when it differs.
     public versions(path: string): Array<string> {
         const commits = this.git(['log', '--format=%H', '--reverse', '--', path])?.split('\n').filter((sha) => sha.length > 0) ?? [];
@@ -64,15 +69,35 @@ export class GitFileHistory {
         return mergeBase === null ? null : this.git(['show', `${mergeBase}:${path}`]);
     }
 
-    // VAL-FR-05 — ISO time of the last commit touching the path; null when never committed.
-    public lastCommitTime(path: string): string | null {
-        const time = this.git(['log', '-1', '--format=%cI', '--', path])?.trim();
+    // B9 — every file under the folder at that commit, host-relative.
+    public filesAt(commit: string, folder: string): Array<string> {
+        return (this.git(['ls-tree', '-r', '-z', '--name-only', commit, '--', `${folder}/`]) ?? '').split('\0').filter((path) => path.length > 0);
+    }
+
+    // ENG-FR-20 — the file's content hash at a commit; null when it isn't there.
+    public blobAt(commit: string, path: string): string | null {
+        return this.git(['rev-parse', '--verify', '--quiet', `${commit}:${path}`])?.trim() ?? null;
+    }
+
+    // ENG-FR-20 — the content hash git would give the file as it is on disk; null when it isn't there.
+    public workingBlob(path: string): string | null {
+        return existsSync(join(this.root, path)) ? this.git(['hash-object', '--', path])?.trim() ?? null : null;
+    }
+
+    // ENG-FR-20 — what changed from an earlier blob to the file at HEAD; null when git no longer has that blob.
+    public diffSince(blob: string, path: string): string | null {
+        return this.git(['diff', '--no-color', '--no-ext-diff', blob, `HEAD:${path}`]);
+    }
+
+    // VAL-FR-05 — ISO time of the last commit touching the path, in the history of `at`; null when never committed.
+    public lastCommitTime(path: string, at = 'HEAD'): string | null {
+        const time = this.git(['log', '-1', '--format=%cI', at, '--', path])?.trim();
         return time === undefined || time.length === 0 ? null : new Date(time).toISOString();
     }
 
-    // ENG-FR-12 — the last commit touching the path; null when never committed.
-    public lastCommit(path: string): string | null {
-        const sha = this.git(['log', '-1', '--format=%H', '--', path])?.trim();
+    // ENG-FR-12 — the last commit touching the path, in the history of `at`; null when never committed.
+    public lastCommit(path: string, at = 'HEAD'): string | null {
+        const sha = this.git(['log', '-1', '--format=%H', at, '--', path])?.trim();
         return sha === undefined || sha.length === 0 ? null : sha;
     }
 

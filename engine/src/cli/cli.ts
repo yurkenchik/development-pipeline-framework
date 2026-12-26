@@ -9,6 +9,7 @@ import type { PipelineProfile } from '../domain/PipelineProfile.ts';
 import type { RoomModel } from '../domain/RoomModel.ts';
 import type { ExitCodeValue } from './ExitCode.ts';
 import type { HookReply } from './hooks/HookReply.ts';
+import { ApproveRoom } from '../application/ApproveRoom.ts';
 import { AdvanceRun } from '../application/AdvanceRun.ts';
 import { CheckBranch } from '../application/CheckBranch.ts';
 import { CheckHistory } from '../application/CheckHistory.ts';
@@ -41,6 +42,7 @@ import { ResolveParkedItem } from '../application/ResolveParkedItem.ts';
 import { ShowStatus } from '../application/ShowStatus.ts';
 import { HookSettings } from '../domain/HookSettings.ts';
 import { PipelineRefusal } from '../domain/PipelineRefusal.ts';
+import { FileApprovalStore } from '../infrastructure/FileApprovalStore.ts';
 import { FileClaudeSettings } from '../infrastructure/FileClaudeSettings.ts';
 import { FileConstraintCatalogue } from '../infrastructure/FileConstraintCatalogue.ts';
 import { FileHumanRecords } from '../infrastructure/FileHumanRecords.ts';
@@ -49,6 +51,7 @@ import { FrameworkGeneratedFiles } from '../infrastructure/FrameworkGeneratedFil
 import { GitBranchHistory } from '../infrastructure/GitBranchHistory.ts';
 import { GitFileHistory } from '../infrastructure/GitFileHistory.ts';
 import { GitHooksInstaller } from '../infrastructure/GitHooksInstaller.ts';
+import { GitRoomDocuments } from '../infrastructure/GitRoomDocuments.ts';
 import { GitStagedChange } from '../infrastructure/GitStagedChange.ts';
 import { FileHostWiring } from '../infrastructure/FileHostWiring.ts';
 import { frameworkCacheRoot, GitFrameworkSource } from '../infrastructure/GitFrameworkSource.ts';
@@ -73,12 +76,14 @@ import { GitCliRepository } from '../infrastructure/GitCliRepository.ts';
 import { HostPath } from '../infrastructure/HostPath.ts';
 import { RoomModelFile } from '../infrastructure/RoomModelFile.ts';
 import { SystemClock } from '../infrastructure/SystemClock.ts';
+import { ApprovalPrinter } from './ApprovalPrinter.ts';
 import { AdvancePrinter } from './AdvancePrinter.ts';
 import { CiPrinter } from './CiPrinter.ts';
 import { CheckPrinter } from './CheckPrinter.ts';
 import { ArgumentParser } from './ArgumentParser.ts';
 import { ExitCode } from './ExitCode.ts';
 import { StatusPrinter } from './StatusPrinter.ts';
+import { TerminalConfirmation } from './TerminalConfirmation.ts';
 import { UsageError } from './UsageError.ts';
 import { ContextHook } from './hooks/ContextHook.ts';
 import { PostToolUseHook } from './hooks/PostToolUseHook.ts';
@@ -109,6 +114,7 @@ const USAGE = [
     '  gate                              run the current room\'s gate, no move',
     '  judge <ID> --pass | --concern "<text>"',
     '  resolve <ID> --as passed|tradeoff --reason "<text>"   (human only; also settles VIO-NNN — several, or VIO-NNN..VIO-NNN, at once)',
+    '  approve [--note "<text>"]         approve the room\'s document, in Design and Architecture (human only; asks y/n in your terminal)',
     '  slice start <requirement-id>      open one slice (one requirement) in Testing',
     '  test | align                      record a test run and move the mode · start an alignment pass',
     '  hooks install [--check]           write (or check) the hook entries in .claude/settings.json — RS-06',
@@ -235,6 +241,9 @@ class CommandLine {
                 this.print(json, resolution, `${resolution.constraintId} resolved as ${resolution.as}: ${resolution.reason}`);
                 return ExitCode.Done;
             }
+            case 'approve': {
+                return this.approve(parsed, root, store, git, model, clock, json);
+            }
             case 'slice': {
                 const [action, id, ...extra] = parsed.positionals;
                 if (action !== 'start' || id === undefined || extra.length > 0) {
@@ -287,6 +296,21 @@ class CommandLine {
             default:
                 throw new UsageError(`Unknown command '${parsed.command}'. ${USAGE}`);
         }
+    }
+
+    // ENG-FR-20 — `pipeline approve [--note "<text>"]`: the human approves the room's document.
+    private approve(parsed: ParsedArguments, root: string, store: FileStateStore, git: GitCliRepository, model: RoomModel, clock: SystemClock, json: boolean): ExitCodeValue {
+        if (parsed.positionals.length > 0) {
+            throw new UsageError('Usage: pipeline approve [--note "<text>"]');
+        }
+        const profile = new FileProfileSource(root).load();
+        if (profile.docsHome === null) {
+            throw new PipelineRefusal('profile-incomplete', 'pipeline.profile names no Documentation home, so the document to approve cannot be found.');
+        }
+        const documents = new GitRoomDocuments(root, profile.docsHome, profile.baseBranch);
+        const result = new ApproveRoom(store, git, model, documents, new FileApprovalStore(root), new TerminalConfirmation(), clock).execute(parsed.options.get('note') ?? null);
+        this.print(json, result, new ApprovalPrinter().result(result));
+        return result.outcome === 'declined' ? ExitCode.Refused : ExitCode.Done;
     }
 
     // ENG-FR-07 / ENG-FR-08 — `park "<item>" --for <target>`, `park take <id>`, `park drop <id> --reason`.

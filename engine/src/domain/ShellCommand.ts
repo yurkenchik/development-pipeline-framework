@@ -1,9 +1,9 @@
 // HK-FR-04 / HK-FR-05 — what a Bash command asks of the engine. Reading shell is never complete; this reader is
-// strict where it refuses (escape / resolve found anywhere, quotes and sub-shells included — heredoc bodies excepted,
+// strict where it refuses (escape / resolve / approve found anywhere, quotes and sub-shells included — heredoc bodies excepted,
 // they are text) and narrow where it trusts (engine-only = every part is a plain, agent-allowed engine call). Anything
 // it misreads is caught by the tree diff.
 const BOOLEAN_FLAGS: ReadonlySet<string> = new Set(['--json', '--help', '--pass', '--check']);
-const HUMAN_ONLY: ReadonlySet<string> = new Set(['escape', 'resolve']);
+const HUMAN_ONLY: ReadonlySet<string> = new Set(['escape', 'resolve', 'approve']);
 const AGENT_COMMANDS: ReadonlySet<string> = new Set(['init', 'status', 'advance', 'park', 'can-write', 'gate', 'judge', 'slice', 'test', 'align', 'drift', 'hook']);
 // Filters that only read their input or print: none of them writes a file without a redirection, which is refused anyway.
 const READ_ONLY_FILTERS: ReadonlySet<string> = new Set(['cd', 'head', 'tail', 'grep', 'jq', 'sort', 'wc', 'cut', 'cat', 'uniq', 'tr', 'nl', 'column', 'echo', 'true']);
@@ -25,7 +25,7 @@ export class ShellCommand {
         this.text = text;
     }
 
-    // HK-FR-04 — 'escape' / 'resolve' if any engine call in the command (quoted, nested or chained) is one of them.
+    // HK-FR-04 — 'escape' / 'resolve' / 'approve' if any engine call in the command (quoted, nested or chained) is one of them.
     public humanOnlyCall(): string | null {
         const tokens = ShellCommand.withoutHeredocBodies(this.text).split(/[\s;&|()`'"$<>]+/).filter((token) => token.length > 0);
         for (let index = 0; index < tokens.length; index += 1) {

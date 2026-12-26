@@ -1628,7 +1628,7 @@ The architecture is decided before code exists, so it needs a record to be check
 - **Check:** judgment
 
 ### ARC-171 — The architecture is the human's, approved after its last change
-- **Rule:** The human attests to the architecture — that it is theirs and which one-way decisions they settled — after the architecture doc's last change; any later change requires a new attestation. The framework validates and proposes; it never approves on the human's behalf.
+- **Rule:** The human approves the architecture with `pipeline approve` — having been shown the one-way decisions it lists — after the architecture doc's last change; any later change requires a new approval. The framework validates and proposes; it never approves on the human's behalf.
 - **Defect prevented:** An architecture the AI produced and the human never consciously owned ships one-way decisions nobody chose.
 - **Severity:** Blocking
 - **Enabled:** true

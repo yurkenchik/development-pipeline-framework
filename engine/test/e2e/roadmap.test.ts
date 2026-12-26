@@ -60,6 +60,12 @@ function walkToFinal(host: string): void {
     writeFragment(host, 'README.md', readme(['BUSINESS_ANALYSIS.md', 'REQUIREMENTS.md', 'CONTEXT.md', 'BLOCKERS.md', 'DECISIONS.md', 'system-design.md', 'core-design.md', 'happy-path.md'], '2026-12-09')
         .replace('- 2026-12-08: workspace created. NEWS-1', '- 2026-12-08: workspace created. NEWS-1\n- 2026-12-09: system design, core design and happy path. NEWS-2'));
     commit(host, 'Wrote the design');
+    // ENG-FR-20-E2E-TST-01 — no terminal, no approval; the gate says what it waits for. This run then goes on with the
+    // hand-written files of an older version, which still pass (FW-DEC-45).
+    assert.match(pipeline(host, 'gate').stdout, /SD-02 .*GateFailed +waiting for approval: the human runs `pipeline approve`/);
+    const unattended = pipeline(host, 'approve');
+    assert.equal(unattended.status, 1);
+    assert.match(unattended.stderr, /^approve-needs-terminal: /);
     writePasses(host, SLUG);
     put(host, `.pipeline/attestations/${SLUG}/system-design/design-authorship.md`, 'The design is mine.\n');
     judge(host, 'SD-01', 'SD-03', 'SD-04', 'SD-07', 'SD-08', 'SD-09', 'DM-07', 'DM-08', 'DM-09', 'DM-10');
@@ -111,6 +117,15 @@ describe('ENG-FR-08 · CI-FR-05 · CI-FR-14 — leftover parked items reach ROAD
             assert.equal(later.status, 0, `${merge}: the merged run stays green on a later branch that did not touch it\n${later.stdout}${later.stderr}`);
             assert.doesNotMatch(later.stdout, /changed on this branch/);
         }
+        // B9-E2E-TST-01 — the next feature's own documents, of the same names, leave the merged run green.
+        put(host, 'docs/accounts/REQUIREMENTS.md', '# Accounts — Requirements\n');
+        put(host, 'docs/accounts/system-design.md', '# Accounts — System Design\n');
+        const uncommitted = pipeline(host, 'check');
+        assert.equal(uncommitted.status, 0, `another feature's documents, not committed yet\n${uncommitted.stdout}${uncommitted.stderr}`);
+        git(host, 'add', 'docs/accounts');
+        git(host, '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--no-verify', '-m', 'The accounts documents');
+        const committedDocs = pipeline(host, 'check');
+        assert.equal(committedDocs.status, 0, `another feature's documents, committed\n${committedDocs.stdout}${committedDocs.stderr}`);
         const text = readFileSync(join(host, requirements), 'utf8');
         writeFileSync(join(host, requirements), text.replace(/^- \*\*Acceptance:\*\*.*\n/m, ''));
         const broken = pipeline(host, 'check');

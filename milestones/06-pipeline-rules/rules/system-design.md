@@ -63,7 +63,7 @@ The `DSN-` catalogue governs the system-design stage itself: that a design exist
 ## 2. Authorship
 
 ### DSN-006 — The design is the human's
-- **Rule:** The human authors the design and attests to it — naming the irreversible decisions they settled — after its last change; the framework validates, it never designs on the human's behalf.
+- **Rule:** The human authors the design and approves it with `pipeline approve` — having been shown the irreversible decisions it lists — after its last change; the framework validates, it never designs on the human's behalf.
 - **Defect prevented:** An AI-authored design that the human only approved is a design nobody owns; its one-way doors were never consciously chosen.
 - **Severity:** Blocking
 - **Enabled:** true

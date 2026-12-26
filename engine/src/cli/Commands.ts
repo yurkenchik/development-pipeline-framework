@@ -3,7 +3,7 @@
 export const COMMANDS: Readonly<Record<string, ReadonlyArray<string> | null>> = {
     init: null, status: null, advance: null, escape: null,
     park: ['take', 'drop'],
-    'can-write': null, gate: null, judge: null, resolve: null,
+    'can-write': null, gate: null, judge: null, resolve: null, approve: null,
     slice: ['start'], test: null, align: null,
     hooks: ['install'], drift: null,
     hook: ['pre-tool-use', 'post-tool-use', 'session-start', 'user-prompt-submit'],

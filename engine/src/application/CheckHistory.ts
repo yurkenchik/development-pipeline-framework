@@ -121,6 +121,7 @@ export class CheckHistory implements HistoryChecks {
         const lines = [
             ...run.escapes.map((escape) => `${escape.id} ${this.model.title(escape.from)} → ${this.model.title(escape.to)}: ${escape.reason}`),
             ...this.human.resolutions(slug),
+            ...this.human.approvals(slug),
             ...run.violations.filter((violation) => violation.status === 'resolved').map((violation) => `${violation.id} ${violation.path}: ${violation.resolution ?? ''}`),
             ...changed.map((path) => `changed: ${path}`),
         ];

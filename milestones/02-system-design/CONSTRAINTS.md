@@ -1,5 +1,5 @@
 > **Status:** milestone constraints — what `ValidationRun::SystemDesign` evaluates. Constraint IDs `SD-NN` are provisional (ID scheme still open, see [`DECISIONS.md`](../../DECISIONS.md)).
-> **Last updated at:** 2026-12-09 · **Milestone 2 of 7.** Verdicts and the run format: [`ENFORCEMENT-LAYERS.md` §5](../../ENFORCEMENT-LAYERS.md#5-verdicts-and-the-validation-run). Rules cited: [`../06-pipeline-rules/rules/`](../06-pipeline-rules/rules/) — the stage's own rules are [`system-design.md`](../06-pipeline-rules/rules/system-design.md) (`DSN-`).
+> **Last updated at:** 2026-12-26 · **Milestone 2 of 7.** Verdicts and the run format: [`ENFORCEMENT-LAYERS.md` §5](../../ENFORCEMENT-LAYERS.md#5-verdicts-and-the-validation-run). Rules cited: [`../06-pipeline-rules/rules/`](../06-pipeline-rules/rules/) — the stage's own rules are [`system-design.md`](../06-pipeline-rules/rules/system-design.md) (`DSN-`).
 
 # Milestone 2 — Constraints
 
@@ -22,7 +22,7 @@ Scope: every rule whose `earliest_milestone` is `2` in [`registry.json`](../06-p
 | Design doc `system-design.md` — component map (approach per component), boundaries, dependencies and features, data & control flow, invariants with guardians, effects and events, seams, inventory, carried-forward corrections | Capability workspace, shaped by [`_templates/system-design.template.md`](./_templates/system-design.template.md) | human + agent |
 | Patterns & components inventory, each entry with a provenance mark | `system-design.md` §7, shaped by [patterns-and-components-inventory](./guides/patterns-and-components-inventory.md) | human + agent |
 | Evidence records | `.pipeline/evidence/<branch>/system-design/pass-<pass>.md` — one per validation pass, shaped by [`_templates/validation-pass.template.md`](./_templates/validation-pass.template.md) | human + agent |
-| Attestations + resolutions | `.pipeline/attestations/<branch>/system-design/` — `design-authorship.md`, correction resolutions | **human only** — the agent is refused at Layer 1 |
+| Attestations + resolutions | `.pipeline/attestations/<branch>/system-design/` — `approval.json` (written by `pipeline approve`), correction resolutions | **human only** — the agent is refused at Layer 1 |
 
 **Check kinds:** `mechanical` · `evidence` (the record exists and has the right shape — it proves the step was recorded, not that it was done well) · `attestation` (human-only record) · `judgment` (the AI's opinion — a suggestion, FW-DEC-02).
 
@@ -37,8 +37,8 @@ Scope: every rule whose `earliest_milestone` is `2` in [`registry.json`](../06-p
 
 ### SD-02 — The design is the human's
 - **Rules:** DSN-006
-- **Check:** attestation — `design-authorship.md`: the human states the design is theirs and names the irreversible decisions they settled. It must be **newer than the design doc's last change**; a later edit makes it stale → `GateFailed` until re-attested.
-- **Layer:** 1 (agent cannot write it) + 2 (CI checks presence and freshness)
+- **Check:** attestation — the human approved `system-design.md` with `pipeline approve`, which first shows the one-way decisions it lists (§9, optional). The approval records the document's content: it holds while that content is unchanged, and any edit → `GateFailed` until the human approves again. Every `system-design.md` this run changed needs it; other runs' documents never count. A run from before v0.3.0 that has only `design-authorship.md` is still checked the old way: the file is newer than the design doc's last change in that run.
+- **Layer:** 1 (the agent can't run the command or write the record) + 2 (CI compares the content)
 
 ### SD-03 — The design is validated, and every correction is closed
 - **Rules:** DSN-007, DSN-008, DSN-009

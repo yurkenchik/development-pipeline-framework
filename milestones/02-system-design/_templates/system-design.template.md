@@ -92,3 +92,11 @@ Shaped by [patterns-and-components-inventory](../guides/patterns-and-components-
 <!-- SD-03 / SD-09 look for the bold line below verbatim — keep its wording; write "none" when there is nothing to carry. -->
 
 - **Corrections touching layering, ports, or the model boundary** (DSN-010): {{each, as an obligation for Milestone 3 — or "none"}}
+
+## 9. One-way decisions — SD-02 (optional)
+
+<!-- `pipeline approve` shows these rows to the human before asking. Delete the section when no decision is hard to reverse. -->
+
+| ID | Decision | Why it is hard to reverse | Provenance |
+|----|----------|---------------------------|------------|
+| `{{FEAT}}-DEC-NN` | {{…}} | {{…}} | {{OWNER-STATED}} |

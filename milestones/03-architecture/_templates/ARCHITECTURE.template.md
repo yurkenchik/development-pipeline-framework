@@ -1,5 +1,5 @@
 > **Status:** template — copy into the host project's docs; do not edit in place.
-> **Last updated at:** 2026-11-15 · Produced by Milestone 3 ([ARC-170](../../06-pipeline-rules/rules/architecture.md#arc-170--the-architecture-is-recorded-in-one-architecture-doc-before-code)). Placement decided by the [Orchestrator](../../07-orchestrator/README.md). Each section names the constraint in [`../CONSTRAINTS.md`](../CONSTRAINTS.md) that reads it — an empty required section is a `GateFailed`, not a style issue.
+> **Last updated at:** 2026-12-26 · Produced by Milestone 3 ([ARC-170](../../06-pipeline-rules/rules/architecture.md#arc-170--the-architecture-is-recorded-in-one-architecture-doc-before-code)). Placement decided by the [Orchestrator](../../07-orchestrator/README.md). Each section names the constraint in [`../CONSTRAINTS.md`](../CONSTRAINTS.md) that reads it — an empty required section is a `GateFailed`, not a style issue.
 
 # {{Product / Feature}} — Architecture
 
@@ -7,7 +7,7 @@
 - **Requirements:** {{link to the Milestone 1 requirements doc}} · **System design:** {{link to the Milestone 2 design doc}}
 - **Status:** {{draft | approved}} · **Last updated at:** {{YYYY-MM-DD}}
 
-> Approval is not a field here. The human attests in `.pipeline/attestations/<branch>/architecture/architecture-approval.md` after this doc's last change (ARC-171); any later edit makes that attestation stale.
+> Approval is not a field here. Once this doc is committed, the human runs `pipeline approve` (ARC-171), which shows the §5 decisions with `One-way?` = yes. Any later edit needs a new approval.
 
 ---
 

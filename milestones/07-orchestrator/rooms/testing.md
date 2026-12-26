@@ -5,7 +5,7 @@
 
 **Purpose.** Build the product one requirement at a time, tests first: **Blue → Red → Green**, then an optional **Alignment** pass on green. A slice is one requirement (FW-DEC-17).
 
-**Enter with.** Architecture room passed (approval attestation fresh), and its documentation pass passed. Parked items for Testing are shown first. On a `fix/` branch, the first record is the reproduction's red run, or the human's `repro-impossible.md` (FW-DEC-18).
+**Enter with.** Architecture room passed (its approval still holds), and its documentation pass passed. Parked items for Testing are shown first. On a `fix/` branch, the first record is the reproduction's red run, or the human's `repro-impossible.md` (FW-DEC-18).
 
 ## Modes
 

@@ -1,5 +1,5 @@
 > **Status:** reference for the `cl-pipeline` skill — reading the engine's gate report and judging the judgment parts.
-> **Last updated at:** 2026-12-15 · Read [`../SKILL.md`](../SKILL.md) first. Verdicts: `<framework>/ENFORCEMENT-LAYERS.md` §5.
+> **Last updated at:** 2026-12-26 · Read [`../SKILL.md`](../SKILL.md) first. Verdicts: `<framework>/ENFORCEMENT-LAYERS.md` §5.
 
 # Running a gate
 
@@ -11,7 +11,7 @@ A gate answers one question: **may the run leave this room?** `pipeline gate` ev
 |------------|-----|-----------|
 | `mechanical` | the engine (validator, or the host's command from `pipeline.profile` §7) | fix what it reports |
 | `evidence` | the engine (records, their shape, captured test runs) | produce the record by doing the work — never write engine records by hand |
-| `attestation` | the engine checks the human's file exists and is fresh | tell the human what to write; never write it |
+| `attestation` | the engine checks the human's approval still matches the document (SD-02, AR-21), or that the human's file exists | tell the human what to run or write; never do it yourself |
 | `judgment` | **you**, via `pipeline judge` | below |
 
 A constraint with two kinds reports the worse of the two.

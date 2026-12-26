@@ -25,7 +25,7 @@ Milestone 3 runs **before production code** — Milestone 5 writes the tests, th
 | Architecture decisions | `{FEATURE}-DEC-NN` in the host's decision record | human + agent |
 | Skeleton (if created) | The host source tree: layer folders/packages, port interfaces, composition root — no behaviour | human + agent |
 | Evidence records | `.pipeline/evidence/<branch>/architecture/` | human + agent |
-| Attestations + resolutions | `.pipeline/attestations/<branch>/architecture/` — `NeedsConsideration` resolutions and `TradeOffApplied` reasons | **human only** — the agent is refused at Layer 1 |
+| Attestations + resolutions | `.pipeline/attestations/<branch>/architecture/` — `approval.json` (written by `pipeline approve`), `NeedsConsideration` resolutions and `TradeOffApplied` reasons | **human only** — the agent is refused at Layer 1 |
 | Validator output | ArchUnit / dependency-cruiser run on the skeleton | — |
 
 **Check kinds:** `mechanical` (a script or validator decides) · `evidence` (a script checks the design doc carries the required entry and shape — it proves the decision was recorded, not that it is good) · `attestation` (a human-only record) · `judgment` (the AI's opinion — a suggestion, FW-DEC-02).
@@ -43,8 +43,8 @@ Milestone 3 runs **before production code** — Milestone 5 writes the tests, th
 
 ### AR-21 — The human approved the architecture, after its last change
 - **Rules:** ARC-171
-- **Check:** attestation — `architecture-approval.md` exists in the attestations folder, names the one-way decisions the human settled, and is **newer than the architecture doc's last change**. A later edit makes it stale → `GateFailed` until re-attested. This stage cannot pass without the human.
-- **Layer:** 1 (agent cannot write it) + 2 (CI checks presence and freshness)
+- **Check:** attestation — the human approved `ARCHITECTURE.md` with `pipeline approve`, which first shows its one-way decisions (§5, `One-way?` = yes). The approval records the document's content: it holds while that content is unchanged, and any edit → `GateFailed` until the human approves again. Every `ARCHITECTURE.md` this run changed needs it; other runs' documents never count. A run from before v0.3.0 that has only `architecture-approval.md` is still checked the old way: the file is newer than the doc's last change in that run. This stage cannot pass without the human.
+- **Layer:** 1 (the agent can't run the command or write the record) + 2 (CI compares the content)
 
 > AR-20 and AR-21 are the stage's preconditions; they are numbered after AR-19 so existing references stay stable.
 

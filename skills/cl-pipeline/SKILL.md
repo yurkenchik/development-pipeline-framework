@@ -30,9 +30,9 @@ Three rules:
 
 | Room | Gate and guides | Produces | Human-only steps |
 |------|-----------------|----------|------------------|
-| Requirements | `<framework>/milestones/01-requirements-compliance/` | business analysis, `REQUIREMENTS.md`, context, blockers, decision rows | answers the sharp questions · narrates the scenarios · confirms shared understanding |
-| Design | `<framework>/milestones/02-system-design/` | design doc, inventory, core design, happy path | the design itself · design-authorship attestation |
-| Architecture | `<framework>/milestones/03-architecture/` | `ARCHITECTURE.md`, decisions / ADRs, optional skeleton | architecture approval attestation |
+| Requirements | `<framework>/milestones/01-requirements-compliance/` | business analysis, `REQUIREMENTS.md`, context, blockers, decision rows | answers the sharp questions · narrates the scenarios (`narration.md`) · passes the re-validation rounds |
+| Design | `<framework>/milestones/02-system-design/` | design doc, inventory, core design, happy path | the design itself · approves it: `pipeline approve` (human) |
+| Architecture | `<framework>/milestones/03-architecture/` | `ARCHITECTURE.md`, decisions / ADRs, optional skeleton | approves it: `pipeline approve` (human) |
 | Testing | `<framework>/milestones/05-testing/` | tests, then code — one requirement at a time (§4) | `repro-impossible.md` on a `fix/` branch, if needed |
 | Final check | the whole active rule set | — | — |
 
@@ -60,7 +60,7 @@ Never write production code for a requirement before its failing run is recorded
 1. `pipeline gate` — runs the room's gate and prints the `ValidationRun::<Gate>` report. It never moves the run.
 2. **Judge every judgment part** marked `not judged`, per [`references/gate-check.md`](./references/gate-check.md): `pipeline judge <ID> --pass`, or `pipeline judge <ID> --concern "<file / section: the defect>"`. A concern is not a failure, and a clean result is a valid result.
 3. **GateFailed** → fix it and run `pipeline gate` again. A Blocking failure can't be traded off.
-4. **Attestation missing** → tell the human which file to write and where.
+4. **Approval missing or lapsed** (SD-02, AR-21) → commit the document, then ask the human to run `pipeline approve`. **Attestation file missing** (`narration.md`) → tell the human which file to write and where.
 5. **Something only the human can settle** → give them the command (§6).
 6. **Commit, then `pipeline advance`.** It re-runs the gate and the documentation pass, and opens the next room when both pass. Read the new room's brief.
 
@@ -68,10 +68,11 @@ Never write production code for a requirement before its failing run is recorded
 
 ## 6. Human-only commands
 
-Propose these with the reason and the exact command; the human runs them in their own terminal. The hooks refuse `escape` and `resolve` from you anyway.
+Propose these with the reason and the exact command; the human runs them in their own terminal. The hooks refuse `approve`, `escape` and `resolve` from you anyway.
 
 | Command (the human runs it) | When to propose it |
 |-----------------------------|--------------------|
+| `pipeline approve [--note "<text>"]` (human) | in Design or Architecture, once the room's document is committed and ready: SD-02 / AR-21 wait for it, and any later edit needs it again |
 | `pipeline escape --to <room> --reason "<text>" [--trigger <id>]` (human) | an earlier room's artifact is wrong or missing — backward only |
 | `pipeline resolve <ID> --as passed\|tradeoff --reason "<text>"` (human) | a `NeedsConsideration` to settle, a Should-fix to trade off, a `VIO-NNN` to settle |
 | `pipeline upgrade <version\|latest>` (human, on an `infra/` branch) | a newer framework release is announced |

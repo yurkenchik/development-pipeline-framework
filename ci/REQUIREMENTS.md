@@ -22,7 +22,7 @@ G7 adds:
   - replaying the gate history (TS-09);
   - each commit stays inside the room that was open (ROOMS §2), incl. the Testing exception (status/coverage columns of `REQUIREMENTS.md` only);
   - each change set declares its documentation impact (DM-03);
-  - presence and freshness of human records (SD/AR approvals, RC attestation).
+  - human records: SD/AR approvals match their documents, the RC-07 narration exists.
 - **Git hooks** — fast local echo of the same checks. Feedback only, never the authority.
 - **A GitHub Actions workflow** that runs `pipeline ci` on every pull request (v1 is GitHub only, OP-C6).
 
@@ -96,7 +96,7 @@ Every commit touching test or production paths declares its doc impact (OP-C8). 
 - **Tests:** `CI-FR-09-UNIT-TST-01`
 
 ### CI-FR-10: Human records
-Approval / attestation files the constraints name (SD, AR, RC) exist and are dated after what they vouch for — held by the gates CI re-runs (SD-02, AR-21, RC-07/08). The report lists for the reviewer every escape, resolution, trade-off, settled violation, and change to `.pipeline/attestations/`, `pipeline.profile` or the hook settings (OP-C1). Informational: it never fails.
+The approvals and attestation files the constraints name exist, and each approval matches the document's content — held by the gates CI re-runs (SD-02, AR-21, RC-07). The report lists for the reviewer every approval, escape, resolution, trade-off, settled violation, and change to `.pipeline/attestations/`, `pipeline.profile` or the hook settings (OP-C1). Informational: it never fails.
 - **Tests:** `CI-FR-10-UNIT-TST-01..02`
 
 ### CI-FR-14: Room moves carry their commit (OP-C2)
@@ -134,7 +134,7 @@ On `pull_request`: checkout with full history, Node 22.18+, fetch the framework 
 
 | # | Point | Settled |
 |---|-------|---------|
-| OP-C1 | **Tamper resistance** (the open decision in DECISIONS.md). CI can re-run checks, but it can't tell whether a human or the agent typed `resolve` / `escape`, or wrote an attestation. | CI re-runs everything it can (CI-BR-02). Human-only records are guarded by **review**: CODEOWNERS on `.pipeline/attestations/` and `pipeline.profile`, and the job summary lists every resolution, trade-off and escape on the branch. No signing in G7. |
+| OP-C1 | **Tamper resistance** (the open decision in DECISIONS.md). CI can re-run checks, but it can't tell whether a human or the agent typed `approve` / `resolve` / `escape`, or wrote an attestation. | CI re-runs everything it can (CI-BR-02). Human-only records are guarded by **review**: CODEOWNERS on `.pipeline/attestations/` and `pipeline.profile`, and the job summary lists every approval, resolution, trade-off and escape on the branch. No signing in G7. |
 | OP-C2 | Run history has timestamps, no commit SHAs, so CI can't tie a commit to a room exactly. | The engine records `HEAD` in every room-move / escape history entry. `advance` and `escape` refuse when the tree has uncommitted changes outside `.pipeline/`, so each room's work is committed inside that room. |
 | OP-C3 | What "the full suite" on every commit means. | The full suite is the profile's **Full-suite command** — every test the host keeps under its test globs (unit, integration and end-to-end alike), the same command the engine already requires green before a slice leaves Green. It runs on every commit; commits already checked in an earlier CI run of the same PR are skipped by SHA. |
 | OP-C4 | Must a branch be at Final to merge? | **Owner: "present until the merge is finalized."** Read as: the branch's run state (`.pipeline/state/<branch>/` and its gate reports) stays committed and at Final on the branch until the merge completes — CI re-checks it on every push to the open PR, and nothing may delete or rewind it before the merge. Confirmed. After the merge it simply lands on the target branch with the rest of the branch (the audit trail); `pipeline ci` on `main` / `development` ignores it (CI-FR-02). |

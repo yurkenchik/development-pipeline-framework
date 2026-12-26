@@ -221,26 +221,13 @@
       "layer": "1 (agent cannot write it) + 2 (CI checks it exists)"
     },
     {
-      "id": "RC-08",
-      "milestone": 1,
-      "gate": "RequirementsCompliance",
-      "severity": "Blocking",
-      "title": "Shared understanding is confirmed, and still current",
-      "rules": [
-        "REQ-040"
-      ],
-      "kinds": [
-        "attestation"
-      ],
-      "layer": "1 + 2"
-    },
-    {
       "id": "RC-09",
       "milestone": 1,
       "gate": "RequirementsCompliance",
       "severity": "Blocking",
       "title": "At least two re-validation rounds, reset on change",
       "rules": [
+        "REQ-040",
         "REQ-042",
         "REQ-045"
       ],
@@ -437,7 +424,7 @@
       "kinds": [
         "attestation"
       ],
-      "layer": "1 (agent cannot write it) + 2 (CI checks presence and freshness)"
+      "layer": "1 (the agent can't run the command or write the record) + 2 (CI compares the content)"
     },
     {
       "id": "SD-03",
@@ -597,7 +584,7 @@
       "kinds": [
         "attestation"
       ],
-      "layer": "1 (agent cannot write it) + 2 (CI checks presence and freshness)"
+      "layer": "1 (the agent can't run the command or write the record) + 2 (CI compares the content)"
     },
     {
       "id": "AR-01",

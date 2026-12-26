@@ -4,7 +4,7 @@ import { ShellCommand } from '../../src/domain/ShellCommand.ts';
 
 describe('HK-FR-04 — reading a Bash command for engine calls', () => {
     // HK-FR-04-UNIT-TST-01
-    it('HK-FR-04-UNIT-TST-01: escape and resolve are found whatever the spelling', () => {
+    it('HK-FR-04-UNIT-TST-01: escape, resolve and approve are found whatever the spelling', () => {
         const spellings: Array<[string, string]> = [
             ['pipeline escape --to requirements --reason "gap"', 'escape'],
             ['node /fw/engine/src/cli/cli.ts resolve RS-04 --as passed --reason ok', 'resolve'],
@@ -17,6 +17,10 @@ describe('HK-FR-04 — reading a Bash command for engine calls', () => {
             ['npx pipeline resolve X --as tradeoff --reason r', 'resolve'],
             ['/usr/local/bin/pipeline --json escape --to design --reason r', 'escape'],
             ['pipeline --root /host resolve X --as passed --reason r', 'resolve'],
+            ['pipeline approve', 'approve'],
+            ['pipeline status && .pipeline/bin/pipeline approve --note "ok"', 'approve'],
+            ['sh -c "pipeline approve"', 'approve'],
+            ['echo y | script -q /dev/null pipeline approve', 'approve'],
             ['pipeline status\npipeline escape --to design --reason r', 'escape'],
         ];
         for (const [command, expected] of spellings) {
@@ -31,6 +35,7 @@ describe('HK-FR-04 — reading a Bash command for engine calls', () => {
             'pipeline judge RC-05 --concern "how do we resolve conflicts?"', 'pipeline gate', 'pipeline slice start NEWS-FR-01',
             'pipeline test', 'pipeline align', 'pipeline can-write src/main/A.java', 'pipeline drift "aggregates" --belongs design',
             'grep -rn escape src/', 'cat pipeline.profile', 'git log --grep resolve', 'npm run escape',
+            'pipeline park "approve twice?" --for design',
         ]) {
             assert.equal(new ShellCommand(command).humanOnlyCall(), null, command);
         }

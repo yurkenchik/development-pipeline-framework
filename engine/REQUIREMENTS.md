@@ -78,7 +78,7 @@ State lives in `.pipeline/state/<branch-slug>.json`: schema version, branch, typ
 - **Linked to:** ENG-BR-02, FW-DEC-06, FW-DEC-27
 
 ### ENG-FR-05: `escape` moves backward only, with a reason
-`pipeline escape --to <room> --reason "<text>" [--trigger <constraint-id>]` moves to an earlier room of the ladder and records `ESC-NNN · date · from → to · reason · trigger · returned on`. Attestations older than the artifact they attest become stale.
+`pipeline escape --to <room> --reason "<text>" [--trigger <constraint-id>]` moves to an earlier room of the ladder and records `ESC-NNN · date · from → to · reason · trigger · returned on`. An approval whose document changed lapses (ENG-FR-20).
 - **Acceptance:** a forward, same-room or off-ladder target is refused; a missing reason is refused; an Escape from Testing keeps the slice open, returning to Blue if its requirement changed during the Escape, else to its last mode. *That only the human runs it is held by G2 (the hook refuses it from the agent), not by the engine.*
 - **Tests:** `ENG-FR-05-UNIT-TST-01` … `-TST-04`
 - **Linked to:** ENG-BR-02, FW-DEC-27
@@ -128,7 +128,7 @@ In Green, `can-write` refuses test paths. If a test of the slice changed anyway 
 ### ENG-FR-12: Each check kind has one evaluator
 - **mechanical:** a registered validator for the constraint; **none registered → `NeedsConsideration · validator not built`** (FW-DEC-33). G6 fills the registry.
 - **evidence:** the required record exists under `.pipeline/evidence/<branch>/<stage>/` with the required shape.
-- **attestation:** the human-only record exists under `.pipeline/attestations/<branch>/<stage>/` and is newer than the last change of the artifact it attests.
+- **attestation:** the human-only record exists under `.pipeline/attestations/<branch>/<stage>/` and, for an approval, matches the approved document's content (ENG-FR-20). An older run's hand-written approval file must be newer than the last change that run made to the document.
 - **judgment:** reads the agent's recorded judgment (`pipeline judge <ID> --pass` or `--concern "<text>"`); a concern → `NeedsConsideration`; **no judgment recorded → `NeedsConsideration · not judged`** (FW-DEC-34).
 - **Acceptance:** each kind yields only the verdicts `ENFORCEMENT-LAYERS.md` §5 allows it — judgment never `GateFailed`.
 - **Tests:** `ENG-FR-12-UNIT-TST-01` … one per kind
@@ -188,6 +188,18 @@ Layered (domain → application → infrastructure → CLI), OOP composition (AR
 - **Tests:** `ENG-FR-19-INT-TST-01`
 - **Linked to:** FW-DEC-30
 
+### ENG-FR-20: `approve` records the human's approval of a room's document
+`pipeline approve [--note "<text>"]` approves the room's document — named per room in `rooms.json`: Design `system-design.md` (SD-02), Architecture `ARCHITECTURE.md` (AR-21) — in every workspace the run changed. It shows the document's one-way decisions and, when an earlier approval lapsed, the diff since the approved version, then reads y/n from the terminal. "y" writes `.pipeline/attestations/<branch>/<stage>/approval.json`: constraint, each document's path and git blob hash, the decisions shown, the note, the time.
+- **Acceptance:**
+  - refused in any other room, with no document, with an uncommitted document, without a terminal, and from the agent; there is no flag that answers for the human;
+  - the gate compares content, not time: an edit fails it, and restoring the approved content passes it again;
+  - only documents the approval lists or the run itself changed are compared, a finished run's as they were at the end of its range (B9);
+  - an unchanged document is not approved twice;
+  - a run with only the old hand-written file is checked the old way;
+  - CI lists every approval for the reviewer. *That only the human approves is held by G2.*
+- **Tests:** `ENG-FR-20-UNIT-TST-01` … `-TST-07`, `ENG-FR-20-E2E-TST-01`, `B9-UNIT-TST-01`, `B9-E2E-TST-01`
+- **Linked to:** FW-DEC-20, FW-DEC-39, FW-DEC-45
+
 ---
 
 ## 3. Points settled with the owner (2026-12-07)
@@ -195,7 +207,7 @@ Layered (domain → application → infrastructure → CLI), OOP composition (AR
 | # | Point | Settled |
 |---|-------|---------|
 | OP-1 | ROOMS / Milestone 5 say Blue → Red on *any* capture, then Red → Green on a *failing* one. A failing capture already is the red run. | Accepted: one failing capture in Blue records Red and opens Green (ENG-FR-16 table). |
-| OP-2 | The engine can't tell a human from the agent. | Accepted: human-only commands (`escape`, `resolve`, attestation writes) are held by G2 hooks; until G2, they are trusted. |
+| OP-2 | The engine can't tell a human from the agent. | Accepted: human-only commands (`approve`, `escape`, `resolve`, attestation writes) are held by G2 hooks; until G2, they are trusted. |
 | OP-3 | Two new profile fields: slice test command and full-suite command. | Accepted: added to the profile template §1. |
 
 ---

@@ -1,6 +1,7 @@
 import type { CheckEvaluator } from '../../application/ports/CheckEvaluator.ts';
 import type { HookSettings } from '../../domain/HookSettings.ts';
 import type { RoomModel } from '../../domain/RoomModel.ts';
+import { ApprovalEvaluator } from './ApprovalEvaluator.ts';
 import { ArchitectureEvaluators } from './ArchitectureEvaluators.ts';
 import { ArchitectureShapeEvaluator } from './ArchitectureShapeEvaluator.ts';
 import { AttestationFileEvaluator } from './AttestationFileEvaluator.ts';
@@ -32,12 +33,11 @@ export class DefaultEvaluators {
             ...new DocumentationEvaluators(this.model).all(),
             new OpenQuestionsEvaluator(),
             new AttestationFileEvaluator('RC-07', 'requirements-compliance', 'narration.md', null),
-            new AttestationFileEvaluator('RC-08', 'requirements-compliance', 'shared-understanding.md', 'REQUIREMENTS.md'),
             ...new DesignEvaluators().all(),
-            new AttestationFileEvaluator('SD-02', 'system-design', 'design-authorship.md', 'system-design.md'),
+            new ApprovalEvaluator('SD-02', 'system-design', 'system-design.md', 'design-authorship.md'),
             new ArchitectureShapeEvaluator(),
             ...new ArchitectureEvaluators().all(),
-            new AttestationFileEvaluator('AR-21', 'architecture', 'architecture-approval.md', 'ARCHITECTURE.md'),
+            new ApprovalEvaluator('AR-21', 'architecture', 'ARCHITECTURE.md', 'architecture-approval.md'),
             new RedBeforeGreenEvaluator(),
             new GreenWithFullSuiteEvaluator(),
             ...new TestingEvaluators().all(),

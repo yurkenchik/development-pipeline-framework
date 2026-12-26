@@ -79,7 +79,7 @@ An Escape is used when the current room shows a gap in an **earlier** room. Exam
 | 1. Propose | the agent or the human | Names the target room, the reason, and the finding that triggered it, e.g. "AR-07 finding: no requirement covers editor approval". |
 | 2. Confirm | **the human only** | `pipeline escape --to <room> --reason "<text>"`, typed by the human. The harness hook refuses this command from the agent. In manual mode, the human writes `.pipeline/attestations/<branch>/escapes/ESC-NNN.md`. |
 | 3. Work | both | The run is now in the target room, with that room's write table. |
-| 4. Return | engine | `pipeline advance` re-runs every gate from the target room up to the room that was left, plus each documentation pass on the way. An earlier artifact changed, so every later gate is re-checked against it. Attestations older than the artifact they attest become stale and must be renewed, e.g. the architecture approval (ARC-171). |
+| 4. Return | engine | `pipeline advance` re-runs every gate from the target room up to the room that was left, plus each documentation pass on the way. An earlier artifact changed, so every later gate is re-checked against it. An approval of a document that changed lapses, and the human approves again, e.g. the architecture (ARC-171). |
 
 **Escape from Testing in the middle of a slice:** the slice stays open. When you come back, it goes back to **Blue** if its requirement changed during the Escape. If not, it resumes in its last mode.
 
