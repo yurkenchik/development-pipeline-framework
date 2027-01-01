@@ -31,6 +31,19 @@ export class RequirementsWorkspace {
         return changed === null ? this.docs : this.docs.filter((file) => changed.has(file.path));
     }
 
+    // B11 — the active requirements the run added or reworded: all of a file new on the branch; in an existing file, those whose
+    // text differs from the base's (the Re-validation line is not text, RC-09). A finished run answers for its own range only.
+    public changedRequirements(): ReadonlyArray<string> {
+        return this.branch().flatMap((file) => {
+            const active = file.doc.active.map((requirement) => requirement.id);
+            const before = this.history.atMergeBase(this.base, file.path);
+            const own = this.history.asSeenBy(this.base, file.path);
+            const was = new Map(before === null ? [] : RequirementsDocument.parse(before).requirements.map((requirement) => [requirement.id, requirement.body] as const));
+            const touched = new Set(RequirementsDocument.parse(own ?? '').requirements.filter((requirement) => was.get(requirement.id) !== requirement.body).map((requirement) => requirement.id));
+            return active.filter((id) => touched.has(id));
+        });
+    }
+
     // Oldest first, ending with the current text.
     public versions(path: string): Array<RequirementsDocument> {
         return this.history.versions(path).map((content) => RequirementsDocument.parse(content));

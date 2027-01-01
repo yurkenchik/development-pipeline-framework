@@ -77,7 +77,7 @@ A milestone's gate is not considered closed until this run returns `GatePassed` 
 
 ### DM-06 — As-built reconciliation before production-ready (full run only)
 - **Rules:** DOC-032
-- **Check:** evidence — `reconciliation.md` lists every behavioural claim in `AS-BUILT.md` and every requirement status, each re-verified against the code (`file:line` or run) or recorded as a standing warning. **+ judgment** — a claim the code contradicts → `NeedsConsideration`.
+- **Check:** evidence — `reconciliation.md` lists every behavioural claim in `AS-BUILT.md` and every requirement status, each re-verified against the code (`file:line` or run) or recorded as a standing warning; a finished run answers for the documents as they were at its last commit. **+ judgment** — a claim the code contradicts → `NeedsConsideration`.
 - **Layer:** 2 (record present and complete) · 3/4 (contradictions) — backstopped by the human resolution (FW-DEC-06)
 
 ---

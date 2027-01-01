@@ -159,7 +159,7 @@ describe('SKL — the skills say only what the engine does', () => {
     it('SKL-FR-07-UNIT-TST-03: setup copies, and CI treats as wiring, exactly the skills not installed by hand', () => {
         const copied = SKILLS.filter((skill) => !HAND_INSTALLED.includes(skill));
         assert.deepEqual(listed(source('infrastructure/FileHostWiring.ts'), 'SKILLS').sort(), copied);
-        const folders = listed(source('application/CheckUpgradeBranch.ts'), 'WIRING_FOLDERS').filter((folder) => folder.startsWith('.claude/skills/'));
+        const folders = listed(source('domain/FrameworkWiring.ts'), 'WIRING_FOLDERS').filter((folder) => folder.startsWith('.claude/skills/'));
         assert.deepEqual(folders.map((folder) => folder.replace('.claude/skills/', '').replace(/\/$/, '')).sort(), copied);
     });
 });

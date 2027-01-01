@@ -76,6 +76,25 @@ describe('CI-FR-11 — the git hooks give the CI answer early (feedback, never t
         assert.match(check.execute().join('\n'), /staged: docs\/news-feed\/REQUIREMENTS\.md line 2/);
     });
 
+    // B10-UNIT-TST-01
+    it('B10-UNIT-TST-01: pre-commit on an infra/ branch without a run accepts the wiring CI accepts there, and nothing else', () => {
+        const wiring = ['pipeline.profile', '.pipeline/framework.lock', '.pipeline/registry.json', '.pipeline/bin/pipeline', '.claude/settings.json', '.githooks/pre-commit',
+            '.claude/skills/cl-pipeline/SKILL.md', '.claude/skills/cl-pipeline/references/new.md', '.claude/skills/cl-pipeline-check/SKILL.md'];
+        git.checkout('infra/framework-upgrade');
+        staged.staged = wiring;
+        assert.deepEqual(check.execute(), []);
+        staged.staged = [...wiring, 'src/main/Feed.ts', '.claude/skills/other/SKILL.md'];
+        const refused = check.execute();
+        assert.match(refused.join('\n'), /no pipeline run on 'infra\/framework-upgrade'/);
+        assert.match(refused.join('\n'), /staged: src\/main\/Feed\.ts/);
+        assert.match(refused.join('\n'), /staged: \.claude\/skills\/other\/SKILL\.md/);
+        assert.doesNotMatch(refused.join('\n'), /cl-pipeline/);
+
+        git.checkout(BRANCH);
+        staged.staged = ['.claude/skills/cl-pipeline/SKILL.md'];
+        assert.match(check.execute().join('\n'), /staged: \.claude\/skills\/cl-pipeline\/SKILL\.md/, 'other branches are refused as before');
+    });
+
     // CI-FR-11-UNIT-TST-03
     it('CI-FR-11-UNIT-TST-03: commit-msg asks a Docs-Impact trailer of a commit staging test or production paths; git\'s comment lines are not the message', () => {
         const message = new CheckMessage(git, model, new FixedProfileSource(), staged);

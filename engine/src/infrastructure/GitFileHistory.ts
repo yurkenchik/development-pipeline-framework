@@ -69,6 +69,17 @@ export class GitFileHistory {
         return mergeBase === null ? null : this.git(['show', `${mergeBase}:${path}`]);
     }
 
+    // B16 — the file's text as a run scoped to `base` sees it: a finished run's (a range) as it was at the range's last
+    // commit, otherwise the working tree's; null when it isn't there.
+    public asSeenBy(base: string, path: string): string | null {
+        const end = GitFileHistory.rangeEnd(base);
+        if (end !== null) {
+            return this.git(['show', `${end}:${path}`]);
+        }
+        const file = join(this.root, path);
+        return existsSync(file) ? readFileSync(file, 'utf8') : null;
+    }
+
     // B9 — every file under the folder at that commit, host-relative.
     public filesAt(commit: string, folder: string): Array<string> {
         return (this.git(['ls-tree', '-r', '-z', '--name-only', commit, '--', `${folder}/`]) ?? '').split('\0').filter((path) => path.length > 0);

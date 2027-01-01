@@ -1,5 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CheckKind } from '../../src/domain/CheckKind.ts';
@@ -19,13 +20,14 @@ interface RunShape {
     readonly room?: string;
     readonly roomEnteredAt?: string;
     readonly full?: boolean;
+    readonly base?: string;
 }
 
 function check(host: string, id: string, kind: CheckKind, shape: RunShape = {}): KindResult {
     const evaluator = evaluators.find((candidate) => candidate.constraintId === id && candidate.kind === kind);
     assert.ok(evaluator !== undefined, `${id} ${kind} is built`);
     const run = { room: shape.room ?? 'requirements', roomEnteredAt: shape.roomEnteredAt ?? '2000-01-01T00:00:00.000Z', ladder: ['requirements', 'design', 'architecture', 'testing', 'final'] } as unknown as RunSnapshot;
-    const context: EvaluationContext = { hostRoot: host, branchSlug: 'feature--news-feed', run, docsHome: 'docs', full: shape.full ?? false, profile: DEFAULT_PROFILE };
+    const context: EvaluationContext = { hostRoot: host, branchSlug: 'feature--news-feed', run, docsHome: 'docs', full: shape.full ?? false, profile: DEFAULT_PROFILE, ...(shape.base === undefined ? {} : { base: shape.base }) };
     return evaluator.evaluate(context);
 }
 
@@ -197,6 +199,50 @@ describe('VAL-FR-05 — docs history (DM-03, DM-05, DM-10) and the as-built reco
         const partial = check(host, 'DM-06', 'evidence', { full: true }).detail;
         assert.match(partial, /"the feed is cached" is not reconciled/);
         assert.match(partial, /NEWS-FR-01 has no evidence \(file:line, a run, or a standing warning\)/);
+    });
+
+    function asBuilt(...claims: Array<string>): string {
+        return ['# News Feed — As Built', '', '| Behaviour | Where (code citation) | Provenance |', '|-----------|-----------------------|------------|',
+            ...claims.map((claim) => `| ${claim} | \`src/feed.ts:1\` | VERIFIED 2026-12-08 |`), ''].join('\n');
+    }
+
+    function reconcile(...claims: Array<string>): void {
+        const evidence = join(host, '.pipeline', 'evidence', 'feature--news-feed', 'documentation-maintenance');
+        mkdirSync(evidence, { recursive: true });
+        writeFileSync(join(evidence, 'reconciliation.md'), ['| Claim | Evidence |', '|-------|----------|', ...claims.map((claim) => `| ${claim} | src/feed.ts:1 |`), ''].join('\n'));
+    }
+
+    // B16-UNIT-TST-01
+    it('B16-UNIT-TST-01: DM-06 — a claim or requirement added after a finished run leaves that run green; the branch that adds it must reconcile it', () => {
+        const sha = (...args: Array<string>): string => execFileSync('git', ['rev-parse', ...args], { cwd: host, encoding: 'utf8' }).trim();
+        const start = sha('main');
+        writeFragment(host, 'AS-BUILT.md', asBuilt('drafts are filtered in the query'));
+        reconcile('drafts are filtered in the query', 'NEWS-BR-01', 'NEWS-FR-01');
+        commit(host, 'Reconciled the docs');
+        const finished = { full: true, base: `${start}..${sha('HEAD')}` };
+        assert.deepEqual(check(host, 'DM-06', 'evidence', finished), { verdict: 'GatePassed', detail: '' });
+
+        mergeAndBranch(host, 'improvement/news-feed-2');
+        writeFragment(host, 'AS-BUILT.md', asBuilt('drafts are filtered in the query', 'the feed is cached'));
+        editFragment(host, 'REQUIREMENTS.md', '## 3. Decisions', '### NEWS-FR-02: The feed is cached\n- **Acceptance:** one query a minute.\n\n## 3. Decisions');
+        commit(host, 'Cached the feed');
+        assert.deepEqual(check(host, 'DM-06', 'evidence', finished), { verdict: 'GatePassed', detail: '' }, 'the finished run');
+        const current = check(host, 'DM-06', 'evidence', { full: true });
+        assert.equal(current.verdict, 'GateFailed');
+        assert.match(current.detail, /"the feed is cached" is not reconciled/);
+        assert.match(current.detail, /NEWS-FR-02 is not reconciled/);
+
+        reconcile('NEWS-BR-01', 'NEWS-FR-01');
+        assert.match(check(host, 'DM-06', 'evidence', finished).detail, /"drafts are filtered in the query" is not reconciled/, 'a finished run still answers for its own claims');
+    });
+
+    // B17-UNIT-TST-01
+    it('B17-UNIT-TST-01: DM-06 — a claim with backticks, written the same way in both files, is reconciled', () => {
+        writeFragment(host, 'AS-BUILT.md', asBuilt('`start.sh` runs the seeder'));
+        reconcile('`start.sh` runs the seeder', 'NEWS-BR-01', 'NEWS-FR-01');
+        assert.deepEqual(check(host, 'DM-06', 'evidence', { full: true }), { verdict: 'GatePassed', detail: '' });
+        reconcile('NEWS-BR-01', 'NEWS-FR-01');
+        assert.match(check(host, 'DM-06', 'evidence', { full: true }).detail, /"`start\.sh` runs the seeder" is not reconciled/);
     });
 });
 

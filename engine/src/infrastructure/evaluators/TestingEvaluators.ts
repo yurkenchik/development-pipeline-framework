@@ -30,7 +30,7 @@ const MARKERS: ReadonlyArray<{ readonly pattern: RegExp; readonly label: string 
 ];
 const COMMENTED_TEST = /^\s*(\/\/|#)\s*((it|test|describe)\s*\(|@Test\b)/;
 
-// One check's view of the host: the trace, the branch's requirements in scope, run records, git.
+// One check's view of the host: the trace, the requirements in scope (added or reworded on the branch, plus the run's slices, B11), run records, git.
 interface TestingView {
     readonly context: EvaluationContext;
     readonly trace: TraceScanner;
@@ -336,7 +336,7 @@ export class TestingEvaluators {
         const workspace = new RequirementsWorkspace(context.hostRoot, context.docsHome ?? 'docs', base);
         const branchDocs = workspace.branch();
         const inScope = [...new Set([
-            ...branchDocs.flatMap((file) => file.doc.active.map((requirement) => requirement.id)),
+            ...workspace.changedRequirements(),
             ...context.run.slices.map((slice) => slice.id).filter((id) => trace.defined.has(id)),
         ])].sort();
         const exceptions = new Set(branchDocs.flatMap((file) => {

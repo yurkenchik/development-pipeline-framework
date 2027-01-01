@@ -12,6 +12,7 @@ import { FileRunRecordStore } from '../../src/infrastructure/FileRunRecordStore.
 import { TestingEvaluators } from '../../src/infrastructure/evaluators/TestingEvaluators.ts';
 import { DEFAULT_PROFILE } from '../support/FixedProfileSource.ts';
 import { CODE, CODE_FILE, TEST_FILE, WRAPPERS, tracedHost, writeFile } from '../support/codeTrace.ts';
+import { execFileSync } from 'node:child_process';
 import { hostRepo } from '../support/hostRepo.ts';
 import { REQUIREMENTS_PATH, commit, requirementsDoc, writeDoc } from '../support/requirementsDoc.ts';
 import { mergeAndBranch } from '../support/workspaceDocs.ts';
@@ -102,6 +103,73 @@ describe('VAL-FR-08 — traceability, both ways (TS-01, TS-07, TS-08, TS-10, TS-
         const detail = check(host, 'TS-19', 'mechanical').detail;
         assert.match(detail, /src\/main\/feed\.ts:3 writes news-fr-01; the canonical ID is NEWS-FR-01/);
         assert.match(detail, /src\/main\/feed\.ts:3 writes NEWS_FR_1; the canonical ID is NEWS-FR-01/);
+    });
+});
+
+describe('B11 — the Testing gate asks about the requirements the run added or reworded', () => {
+    const PLANNED = ['### NEWS-FR-02: The feed is paged', 'A page holds 20 articles.', '- **Acceptance:** 20 a page.', '- **Tests:** `NEWS-FR-02-UNIT-TST-01`',
+        '- **Re-validation:** R1 ✅ · R2 ✅', '', '## 3. Decisions'].join('\n');
+
+    // main has the whole doc, with a requirement nobody has built yet (no test, no code); the next branch starts there.
+    function hostWithPlanned(): string {
+        const host = hostRepo('feature/news-feed');
+        tracedHost(host);
+        writeDoc(host, requirementsDoc().replace('## 3. Decisions', PLANNED));
+        commit(host, 'Planned paging');
+        mergeAndBranch(host, 'improvement/news-feed-2');
+        return host;
+    }
+
+    function edit(host: string, from: string, to: string): void {
+        const content = readFileSync(join(host, REQUIREMENTS_PATH), 'utf8');
+        assert.ok(content.includes(from), from);
+        writeDoc(host, content.replace(from, to));
+    }
+
+    // B11-UNIT-TST-01
+    it('B11-UNIT-TST-01: a changed header, table or Re-validation line in an existing file puts nothing in scope; a reworded or new requirement only itself', () => {
+        const host = hostWithPlanned();
+        edit(host, '- **Last updated at:** 2026-12-08', '- **Last updated at:** 2027-01-01');
+        edit(host, '- **Re-validation:** R1 ✅ · R2 ✅\n\n## 3.', '- **Re-validation:** R1 ✅ · R2 ✅ · R3 ✅\n\n## 3.');
+        edit(host, '| in the view | two-way |', '| in the view | one-way |');
+        for (const id of ['TS-01', 'TS-07', 'TS-10']) {
+            assert.deepEqual(check(host, id, 'mechanical'), { verdict: 'GatePassed', detail: '' }, id);
+        }
+        assert.doesNotMatch(check(host, 'TS-20', 'evidence').detail, /does not list/);
+
+        edit(host, 'under 200 ms at p95', 'under 150 ms at p95');
+        assert.deepEqual(check(host, 'TS-07', 'mechanical'), { verdict: 'GatePassed', detail: '' }, 'the reworded NEWS-FR-01 is built; NEWS-FR-02 still is not asked about');
+        edit(host, '20 a page.', '30 a page.');
+        const reworded = check(host, 'TS-01', 'mechanical').detail;
+        assert.match(reworded, /^NEWS-FR-02 has no wrapper/);
+        edit(host, '20 articles', '30 articles');
+        edit(host, '## 3. Decisions', '### NEWS-FR-03: The feed is cached\n- **Acceptance:** one query a minute.\n\n## 3. Decisions');
+        assert.match(check(host, 'TS-01', 'mechanical').detail, /NEWS-FR-03 has no wrapper/);
+    });
+
+    // B11-UNIT-TST-02
+    it('B11-UNIT-TST-02: the run\'s slices always count; a file new on the branch counts in full', () => {
+        const host = hostWithPlanned();
+        edit(host, '- **Last updated at:** 2026-12-08', '- **Last updated at:** 2027-01-01');
+        assert.match(check(host, 'TS-01', 'mechanical', run({ slices: [{ id: 'NEWS-FR-02' }] } as never)).detail, /^NEWS-FR-02 has no wrapper/);
+        const fresh = hostRepo('feature/news-feed');
+        writeDoc(fresh, requirementsDoc());
+        commit(fresh, 'Created the requirements');
+        assert.match(check(fresh, 'TS-01', 'mechanical').detail, /NEWS-BR-01 has no wrapper[^;]*; NEWS-FR-01 has no wrapper/);
+    });
+
+    // B11-UNIT-TST-03
+    it('B11-UNIT-TST-03: a finished run answers for what it changed itself, not for what a later branch adds to the same file', () => {
+        const host = hostRepo('feature/news-feed');
+        const sha = (): string => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: host, encoding: 'utf8' }).trim();
+        const start = sha();
+        tracedHost(host);
+        const range = `${start}..${sha()}`;
+        mergeAndBranch(host, 'improvement/news-feed-2');
+        edit(host, '## 3. Decisions', PLANNED);
+        const evaluator = new TestingEvaluators().all().find((candidate) => candidate.constraintId === 'TS-01');
+        const context: EvaluationContext = { hostRoot: host, branchSlug: SLUG, run: run(), docsHome: 'docs', full: false, profile: DEFAULT_PROFILE, base: range };
+        assert.deepEqual(evaluator?.evaluate(context), { verdict: 'GatePassed', detail: '' });
     });
 });
 

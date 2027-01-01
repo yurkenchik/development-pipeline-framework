@@ -1,13 +1,11 @@
 import type { BranchHistory } from './ports/BranchHistory.ts';
 import { FrameworkRefRow } from '../domain/FrameworkRefRow.ts';
 import { FrameworkVersion } from '../domain/FrameworkVersion.ts';
+import { FrameworkWiring } from '../domain/FrameworkWiring.ts';
 
 const PROFILE = 'pipeline.profile';
 const LOCK = '.pipeline/framework.lock';
 const SHIM = '.pipeline/bin/pipeline';
-// DST-FR-10 — what an upgrade writes; anything else on the branch is real work and needs a run.
-const WIRING_FILES: ReadonlyArray<string> = [PROFILE, '.pipeline/bin/pipeline', '.pipeline/framework.lock', '.pipeline/registry.json', '.claude/settings.json'];
-const WIRING_FOLDERS: ReadonlyArray<string> = ['.githooks/', '.claude/skills/cl-pipeline/', '.claude/skills/cl-pipeline-check/'];
 
 export type UpgradeVerdict = { readonly summary: string } | { readonly problems: ReadonlyArray<string> };
 
@@ -26,7 +24,7 @@ export class CheckUpgradeBranch implements UpgradeBranchCheck {
     }
 
     public execute(branch: string, baseBranch: string): UpgradeVerdict | null {
-        if (!branch.startsWith('infra/')) {
+        if (!FrameworkWiring.carriesUpgrade(branch)) {
             return null;
         }
         const base = this.history.mergeBase(baseBranch);
@@ -39,7 +37,7 @@ export class CheckUpgradeBranch implements UpgradeBranchCheck {
             return this.firstSetup(base, head.sha);
         }
         const problems = this.history.changedSince(base)
-            .filter((path) => !WIRING_FILES.includes(path) && !WIRING_FOLDERS.some((folder) => path.startsWith(folder)))
+            .filter((path) => !FrameworkWiring.includes(path))
             .map((path) => `${path} is not framework wiring — an upgrade branch changes nothing else (OP-D4)`);
         const before = this.history.fileAt(base, PROFILE) ?? '';
         const after = this.history.fileAt(head.sha, PROFILE) ?? '';
@@ -68,7 +66,7 @@ export class CheckUpgradeBranch implements UpgradeBranchCheck {
         if (problems.length > 0) {
             return { problems };
         }
-        const other = this.history.changedSince(base).filter((path) => !WIRING_FILES.includes(path) && !WIRING_FOLDERS.some((folder) => path.startsWith(folder)));
+        const other = this.history.changedSince(base).filter((path) => !FrameworkWiring.includes(path));
         const ref = FrameworkRefRow.read(profile ?? '')?.ref ?? '?';
         return { summary: `framework setup at ${ref}: the base had no framework (SKL-FR-09)${other.length > 0 ? ` · also changed: ${other.join(', ')}` : ''}` };
     }

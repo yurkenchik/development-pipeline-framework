@@ -53,7 +53,7 @@ The framework's moments, exactly as [`blue-green-red.md`](./guides/blue-green-re
 
 ### TS-01 — Blue: a wrapper exists for every requirement before its implementation, and quotes its test ID
 - **Rules:** TST-002, TST-009
-- **Check:** mechanical — every requirement in scope has ≥1 wrapper carrying a derived test ID (`{FEAT}-FR-NN-UNIT-TST-NN` …) as a code comment; the wrapper's first appearance in git precedes the first production change annotated with that requirement.
+- **Check:** mechanical — every requirement in scope (added or reworded on the branch, or one of the run's slices) has ≥1 wrapper carrying a derived test ID (`{FEAT}-FR-NN-UNIT-TST-NN` …) as a code comment; the wrapper's first appearance in git precedes the first production change annotated with that requirement.
 - **Layer:** 1 (Blue allows test paths only) · 2 (engine trace scan for the ID; git order — a production file may not annotate the requirement in a commit before, or the same as, its first wrapper)
 
 ### TS-02 — Red: a recorded failing run precedes any production change for the requirement
@@ -74,7 +74,7 @@ The framework's moments, exactly as [`blue-green-red.md`](./guides/blue-green-re
 
 ### TS-05 — No skipped, focused, or failing tests reach the branch
 - **Rules:** TST-087, TST-091, FMT-076, FMT-090
-- **Check:** mechanical — no skip / focus / disabled markers (`.skip`, `.only`, `xit`, `@Disabled`, commented-out tests) without a tracked reason (`DEBT-NN` on the line or in a comment line right above, an item of the debt ledger); the last captured full-suite run passed; the full check suite and test suite pass on every committed state (CI, G7).
+- **Check:** mechanical — no skip / focus / disabled markers (`.skip`, `.only`, `xit`, `@Disabled`, commented-out tests) without a tracked reason (`DEBT-NN` on the line or in a comment line right above, an item of the debt ledger); the last captured full-suite run passed; the full check suite and test suite pass on every committed state (CI, G7), except that a commit touching no production path may be red when a later commit is green: a test is committed before its code (TS-01, CI-FR-07).
 - **Layer:** 2 (engine marker scan; CI is the authority on every committed state)
 
 ### TS-06 — The suite is a trustworthy signal: isolated, repeatable, independent

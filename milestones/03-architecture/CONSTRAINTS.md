@@ -100,7 +100,7 @@ Milestone 3 runs **before production code** — Milestone 5 writes the tests, th
 
 ### AR-11 — Vendor names stay inside their adapter
 - **Rules:** ARC-141
-- **Check:** mechanical — a token scan of the production paths for the vendors declared in the inventory's Vendor column, outside `infrastructure/**/vendors/<vendor>/` and the composition root → `GateFailed`. **+ judgment** on the design — vendor vocabulary in a port, use-case, or domain type name → `NeedsConsideration`.
+- **Check:** mechanical — a token scan of the production paths for the vendors declared in the inventory's Vendor column, outside `infrastructure/**/vendors/<vendor>/` and the composition root (the first word of its §3 cell) → `GateFailed`. **+ judgment** on the design — vendor vocabulary in a port, use-case, or domain type name → `NeedsConsideration`.
 - **Layer:** 2 · 3/4 for the judgment part
 
 ---

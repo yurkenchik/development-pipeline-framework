@@ -124,6 +124,44 @@ describe('CI-FR-05..10 — the history checks only CI can make', () => {
         assert.match(named(noCommand, 'Every commit green').summary, /no Full-suite command in pipeline\.profile/);
     });
 
+    // CI-FR-07-UNIT-TST-03 (B12)
+    it('CI-FR-07-UNIT-TST-03: a red commit that touches no production path passes once a later commit is green; production and the last commit must be green', () => {
+        const withBuild = [...CLEAN.slice(0, 4), { sha: 'c4b', paths: ['build.gradle'] }, ...CLEAN.slice(4)];
+        run = walk(withBuild, MOVES);
+        suite.fail('c4');
+        suite.fail('c4b');
+        const testFirst = named(check(), 'Every commit green');
+        assert.equal(testFirst.verdict, 'GatePassed');
+        assert.match(testFirst.summary, /red before their code, green later: c4, c4b/);
+        assert.ok(!cache.has('c4', 'run-all'), 'a red commit is never cached as green');
+
+        cache = new MemoryPassedCommits();
+        suite.fail('c5');
+        const production = named(check(), 'Every commit green');
+        assert.equal(production.verdict, 'GateFailed');
+        assert.match(production.summary, /^c5 failed `run-all`: 1 failing/, 'only the production commit is at fault');
+
+        branch = new FakeBranchHistory('b0');
+        suite = new ScriptedCommitSuite();
+        cache = new MemoryPassedCommits();
+        run = walk(CLEAN, MOVES);
+        suite.fail('c4');
+        suite.fail('c6');
+        const last = named(check(), 'Every commit green');
+        assert.equal(last.verdict, 'GateFailed');
+        assert.match(last.summary, /^c6 failed `run-all`/, 'c4 was made green by c5; nothing comes after c6');
+    });
+
+    // CI-FR-07-UNIT-TST-04 (B12)
+    it('CI-FR-07-UNIT-TST-04: a test file under the production globs is not production', () => {
+        const beside = CLEAN.map((commit) => commit.sha === 'c4' ? { ...commit, paths: ['src/main/Feed.test.ts'] } : commit);
+        run = walk(beside, MOVES);
+        suite.fail('c4');
+        const profile = { ...DEFAULT_PROFILE, testGlobs: ['**/*.test.ts'] };
+        const checks = new CheckHistory(model, branch, suite, cache, new StaticHumanRecords()).execute(run, profile);
+        assert.equal(named(checks, 'Every commit green').verdict, 'GatePassed');
+    });
+
     // CI-FR-09-UNIT-TST-02
     it('CI-FR-09-UNIT-TST-02: a commit touching test or production paths without a Docs-Impact trailer fails; docs-only commits need none', () => {
         const bare = CLEAN.map((commit) => commit.sha === 'c3' ? { ...commit, message: 'Skeleton' } : commit.sha === 'c2' ? { ...commit, message: 'Design' } : commit);

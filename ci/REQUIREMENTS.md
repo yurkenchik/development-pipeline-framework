@@ -84,8 +84,8 @@ For each slice, the commit adding its test wrapper precedes the first commit ann
 - **Tests:** `CI-FR-06-UNIT-TST-01`
 
 ### CI-FR-07: Every committed state green (TS-05)
-The profile's full-suite command runs on each commit since the base (OP-C3). Any red commit fails, naming it.
-- **Tests:** `CI-FR-07-INT-TST-01`
+The profile's full-suite command runs on each commit since the base (OP-C3). A commit that touches a production path must be green, and so must the last commit; a red one fails, named. A red commit that touches no production path passes once a later commit is green: TS-01 wants the test committed before its code, so that commit is red by design (B12). A test path under the production globs is not production. The report names the red commits it let through.
+- **Tests:** `CI-FR-07-UNIT-TST-01`, `CI-FR-07-UNIT-TST-03..04`, `CI-FR-07-INT-TST-01`
 
 ### CI-FR-08: Gate history replay (TS-09)
 The committed run history is replayed through the room model: every move is legal for the ladder, each forward move follows a passed gate, each escape is backward with a reason, Requirements passed before the first production commit.
@@ -111,12 +111,12 @@ Run records stay on the developer's machine (FW-DEC-16), so `pipeline ci` re-run
 
 ### CI-FR-11: `pipeline githooks install [--check]`
 Sets `core.hooksPath` to `.git/pipeline-hooks/` with three thin scripts (OP-C7). Each runs the engine first, then the hook the host already had in `.git/hooks/`:
-- **pre-commit** — the staged paths asked of the room the run is in now (the same rules as CI-FR-05).
+- **pre-commit** — the staged paths asked of the room the run is in now (the same rules as CI-FR-05). On an `infra/` branch without a run, the framework's wiring is accepted, by the same list as CI's upgrade check (DST-FR-10, B10).
 - **commit-msg** — the Docs-Impact trailer when test or production paths are staged (CI-FR-09).
 - **pre-push** — `pipeline ci --in-progress`: an unfinished run is not a failure; its history is checked, RunStart and Final wait for Final.
 
 Feedback only. `--no-verify` skips them; CI does not. Main / development, a detached HEAD and a merge in progress are not the hooks' to check.
-- **Tests:** `CI-FR-11-UNIT-TST-01..04`, `CI-FR-11-INT-TST-01`, `CI-FR-11-E2E-TST-01..03`
+- **Tests:** `CI-FR-11-UNIT-TST-01..04`, `CI-FR-11-INT-TST-01`, `CI-FR-11-E2E-TST-01..03`, `B10-UNIT-TST-01`
 
 ### Slice C4 — GitHub Actions
 

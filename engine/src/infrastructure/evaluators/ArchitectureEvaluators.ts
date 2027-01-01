@@ -245,12 +245,12 @@ export class ArchitectureEvaluators {
     }
 
     // VAL-FR-07 · AR-11 — a declared vendor (Ports → adapters, Vendor column) named in production code outside
-    // infrastructure/**/vendors/<vendor>/ and the composition root fails.
+    // infrastructure/**/vendors/<vendor>/ and the composition root fails. The root is the first word of its cell; what follows explains it (B15).
     private vendorScan(context: EvaluationContext): KindResult {
         return this.withDocs(context, (docs, tree) => {
             const vendors = [...new Set(docs.flatMap(({ doc }) => doc.inventories.flatMap((inventory) => inventory.ports.map((row) => row.cells[3] ?? ''))))]
                 .filter((vendor) => !ArchitectureDocument.isNone(vendor));
-            const roots = new Set(docs.flatMap(({ doc }) => doc.compositionRoots.map((row) => row.cells[1] ?? '')).filter((root) => root.length > 0));
+            const roots = new Set(docs.flatMap(({ doc }) => doc.compositionRoots.map((row) => (row.cells[1] ?? '').split(/[\s(,;:]/)[0] ?? '')).filter((root) => root.length > 0));
             const production = (context.profile?.productionGlobs ?? []).map((glob) => new GlobPattern(glob));
             const problems: Array<string> = [];
             for (const path of this.hostFiles(tree.root).filter((file) => production.some((glob) => glob.matches(file)))) {

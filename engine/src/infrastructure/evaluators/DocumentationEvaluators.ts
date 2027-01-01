@@ -171,7 +171,8 @@ export class DocumentationEvaluators {
     }
 
     // VAL-FR-05 · DM-06 (DOC-032, evidence) — reconciliation.md lists every AS-BUILT behaviour and every requirement, each with
-    // code (file:line), a run, or a standing warning. Whether the code really agrees is the judgment part.
+    // code (file:line), a run, or a standing warning. Whether the code really agrees is the judgment part. A finished run is asked
+    // about the documents as they were at its last commit: a later claim is the later branch's to reconcile (B16).
     private reconciliation(workspaces: ReadonlyArray<string>, tree: DocsTree, context: EvaluationContext): Array<string> {
         const stage = this.model.stageOfMilestone(this.model.passGate('documentation').milestone);
         const path = `.pipeline/evidence/${context.branchSlug}/${stage}/reconciliation.md`;
@@ -180,13 +181,14 @@ export class DocumentationEvaluators {
             return [`${path} missing`];
         }
         const rows = new Map(new Markdown(text).tables().flatMap((table) => table.rows)
-            .map((row) => [(row.cells[0] ?? '').replaceAll('`', '').trim().toLowerCase(), row.cells.slice(1).join(' ')] as [string, string]));
+            .map((row) => [this.claimKey(row.cells[0] ?? ''), row.cells.slice(1).join(' ')] as [string, string]));
         const problems: Array<string> = [];
         for (const workspace of workspaces) {
-            const behaviours = new Markdown(tree.read(`${workspace}/AS-BUILT.md`) ?? '').tables()[0]?.rows.map((row) => row.cells[0] ?? '') ?? [];
-            const requirements = RequirementsDocument.parse(tree.read(`${workspace}/REQUIREMENTS.md`) ?? '').active.map((requirement) => requirement.id);
+            const seen = (fragment: string): string => tree.git.asSeenBy(tree.base, `${workspace}/${fragment}`) ?? '';
+            const behaviours = new Markdown(seen('AS-BUILT.md')).tables()[0]?.rows.map((row) => row.cells[0] ?? '') ?? [];
+            const requirements = RequirementsDocument.parse(seen('REQUIREMENTS.md')).active.map((requirement) => requirement.id);
             for (const claim of [...behaviours.map((behaviour) => ({ key: behaviour, shown: `"${behaviour}"` })), ...requirements.map((id) => ({ key: id, shown: id }))]) {
-                const evidence = rows.get(claim.key.trim().toLowerCase());
+                const evidence = rows.get(this.claimKey(claim.key));
                 if (evidence === undefined) {
                     problems.push(`${path}: ${claim.shown} is not reconciled`);
                 } else if (!RECONCILED.test(evidence)) {
@@ -195,6 +197,11 @@ export class DocumentationEvaluators {
             }
         }
         return problems;
+    }
+
+    // B17 — a claim is matched by its words, in both files alike: backticks, case and outer spaces don't count.
+    private claimKey(cell: string): string {
+        return cell.replaceAll('`', '').trim().toLowerCase();
     }
 
     // VAL-FR-04 · DM-07 (DOC-004, DOC-007) — UPPER-CASE only for the fixed slots, kebab-case otherwise; a metadata header on

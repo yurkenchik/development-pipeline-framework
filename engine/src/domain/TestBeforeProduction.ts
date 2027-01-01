@@ -23,13 +23,20 @@ export class TestBeforeProduction {
             if (rooms[index] !== 'testing') {
                 continue;
             }
-            const isTest = (path: string): boolean => this.tests.some((glob) => glob.matches(path));
-            const touchesProduction = commit.paths.some((path) => !isTest(path) && this.production.some((glob) => glob.matches(path)));
-            if (touchesProduction && !tested) {
+            if (this.touchesProduction(commit) && !tested) {
                 return [`${commit.sha}: production changed in Testing before any test commit`];
             }
-            tested = tested || commit.paths.some(isTest);
+            tested = tested || commit.paths.some((path) => this.isTest(path));
         }
         return [];
+    }
+
+    // A production path that is not a test path: tests may live beside the code, under the same globs.
+    public touchesProduction(commit: BranchCommit): boolean {
+        return commit.paths.some((path) => !this.isTest(path) && this.production.some((glob) => glob.matches(path)));
+    }
+
+    private isTest(path: string): boolean {
+        return this.tests.some((glob) => glob.matches(path));
     }
 }

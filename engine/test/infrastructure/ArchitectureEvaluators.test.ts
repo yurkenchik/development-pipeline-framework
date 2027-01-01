@@ -135,6 +135,21 @@ describe('VAL-FR-07 — skeleton checks: the host’s own tools (OP-V1) and the 
         assert.equal(leaked.verdict, 'GateFailed');
         assert.match(leaked.detail, /src\/main\/feed\/domain\/Feed\.ts:2 names vendor OneSignal outside infrastructure\/\*\*\/vendors\/onesignal\//);
     });
+
+    // B15-UNIT-TST-01
+    it('B15-UNIT-TST-01: AR-11 — a composition-root cell with an explanation after the name still exempts that file, and only that file', () => {
+        const text = architectureDoc();
+        for (const cell of ['`AppModule` (`@Configuration` in the root package, beside Feed)', '`AppModule`, wires Feed', '`AppModule`']) {
+            write(host, ARCHITECTURE_PATH, text.replace('| `AppModule` |', `| ${cell} |`));
+            write(host, 'src/main/AppModule.ts', 'import { OneSignalPushNotifier } from "./vendors";\n');
+            write(host, 'src/main/feed/domain/Feed.ts', 'export class Feed {}\n');
+            assert.deepEqual(check(host, 'AR-11', 'mechanical'), { verdict: 'GatePassed', detail: '' }, cell);
+            write(host, 'src/main/feed/domain/Feed.ts', '// pushes through OneSignal\n');
+            const leaked = check(host, 'AR-11', 'mechanical').detail;
+            assert.match(leaked, /^src\/main\/feed\/domain\/Feed\.ts:1 names vendor OneSignal/, cell);
+            assert.doesNotMatch(leaked, /AppModule\.ts/);
+        }
+    });
 });
 
 describe('VAL-BR-02 — the V3 architecture checks claim only what they prove', () => {

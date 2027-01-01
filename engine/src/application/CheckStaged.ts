@@ -6,13 +6,15 @@ import type { ProfileSource } from './ports/ProfileSource.ts';
 import type { StagedChange } from './ports/StagedChange.ts';
 import type { StateStore } from './ports/StateStore.ts';
 import { CommitRooms } from '../domain/CommitRooms.ts';
+import { FrameworkWiring } from '../domain/FrameworkWiring.ts';
 import { RequirementsColumns } from '../domain/RequirementsColumns.ts';
 import { HookBranch } from './HookBranch.ts';
 
 const STAGED = 'staged';
 
 // CI-FR-11 — pre-commit: the staged paths asked of the room the run is in now, by the same rules CI applies to each
-// commit (CommitRooms, CI-BR-03). A merge is left to CI, which checks only its conflict resolutions.
+// commit (CommitRooms, CI-BR-03). A merge is left to CI, which checks only its conflict resolutions. On an infra/ branch
+// without a run, the framework's wiring is an upgrade and passes, as in CI (DST-FR-10, B10).
 export class CheckStaged {
     private readonly store: StateStore;
     private readonly git: GitRepository;
@@ -41,7 +43,8 @@ export class CheckStaged {
         const type = this.model.branchTypeOf(branch);
         const shape = run ?? { branch, branchType: type, ladder: this.model.ladderOf(type) };
         const rooms = new CommitRooms(this.model, this.profiles.load(), { branchSlug: branch.replaceAll('/', '--'), branchType: shape.branchType, ladder: shape.ladder });
-        const commit = { sha: STAGED, paths: this.staged.paths() };
+        const upgrade = run === null && FrameworkWiring.carriesUpgrade(branch);
+        const commit = { sha: STAGED, paths: this.staged.paths().filter((path) => !upgrade || !FrameworkWiring.includes(path)) };
         const problems = rooms.problems([commit], this.marks(run), (_commit, path) => {
             const before = this.staged.headFile(path);
             const after = this.staged.stagedFile(path);

@@ -90,8 +90,8 @@ DM-01: README is complete and lists every file. DM-02: no iteration folders or v
 - **Tests:** `VAL-FR-04-UNIT-TST-01..05`
 
 ### VAL-FR-05: Docs history (F3) and as-built (F2)
-DM-03: decision logs are append-only. DM-05: docs change in the same change set as the code they describe. DM-10: a History line for each change. DM-06: the as-built record exists and is reconciled (full run only).
-- **Tests:** `VAL-FR-05-UNIT-TST-01..04`
+DM-03: decision logs are append-only. DM-05: docs change in the same change set as the code they describe. DM-10: a History line for each change. DM-06: the as-built record exists and is reconciled (full run only). A finished run is checked against the documents as they were at its last commit; the branch that adds a claim reconciles it (B16). Backticks don't count when a claim is matched (B17).
+- **Tests:** `VAL-FR-05-UNIT-TST-01..04`, `B16-UNIT-TST-01`, `B17-UNIT-TST-01`
 
 ### Slice V3 — Design and Architecture (18 constraints)
 
@@ -100,14 +100,15 @@ SD-01/03/06/08/09 and AR-02/04/06/07/08/09/12/15: each record is in its template
 - **Tests:** `VAL-FR-06-UNIT-TST-01` (table-driven over every configured record)
 
 ### VAL-FR-07: Skeleton checks (F5 + AR-11)
-AR-01, AR-03 and AR-05 run the profile's declared architecture command (Java: ArchUnit; TS: dependency-cruiser and ESLint from `enforcement/`). AR-11 is the vendor token scan.
-- **Tests:** `VAL-FR-07-UNIT-TST-01..02`
+AR-01, AR-03 and AR-05 run the profile's declared architecture command (Java: ArchUnit; TS: dependency-cruiser and ESLint from `enforcement/`). AR-11 is the vendor token scan; the composition root's name is the first word of its §3 cell (B15).
+- **Tests:** `VAL-FR-07-UNIT-TST-01..02`, `B15-UNIT-TST-01`
 
 ### Slice V4 — Testing (22 constraints)
 
 ### VAL-FR-08: Traceability (F4)
 TS-01: a wrapper for every requirement before its code. TS-07: IDs in tests and code. TS-08: no orphans, and changes propagate. TS-10: the 95% traceable completeness bar. TS-19: trace hygiene. This is one engine port of `check-traceability.mjs`, reading the profile's test and production globs.
-- **Tests:** `VAL-FR-08-UNIT-TST-01..05`
+- **In scope** (TS-01, TS-07, TS-10, TS-20): every active requirement of a `REQUIREMENTS.md` new on the branch; from an existing one, only those added or reworded (a header, a table or a `Re-validation` line adds none); and always the run's slices (B11).
+- **Tests:** `VAL-FR-08-UNIT-TST-01..05`, `B11-UNIT-TST-01..03`
 
 ### VAL-FR-09: Suite integrity (F4 + F3)
 TS-04: the coverage set never shrinks across Alignment. TS-05: no skipped, focused or failing tests (marker scan per vector). TS-09: the run's history shows the upstream gates passed, in order.

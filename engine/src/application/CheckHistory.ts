@@ -21,7 +21,7 @@ const REVIEWED_PATHS: ReadonlyArray<string> = ['pipeline.profile', '.claude/sett
 const ATTESTATIONS = '.pipeline/attestations/';
 
 // CI-FR-05..10 — what only the branch's history shows: the room each commit was made in, the order inside Testing,
-// the documentation declaration, every committed state green, and the human records the reviewer must see.
+// the documentation declaration, the suite on every committed state, and the human records the reviewer must see.
 export class CheckHistory implements HistoryChecks {
     private readonly model: RoomModel;
     private readonly branch: BranchHistory;
@@ -46,14 +46,15 @@ export class CheckHistory implements HistoryChecks {
         const roomCheck = marks === null
             ? ['the run\'s moves carry no commits (recorded before G7) — commits cannot be tied to rooms']
             : rooms.problems(commits, marks, (commit, path) => this.requirementsChange(commit, path));
-        const order = marks === null ? [] : new TestBeforeProduction(profile.testGlobs, profile.productionGlobs)
+        const testsFirst = new TestBeforeProduction(profile.testGlobs, profile.productionGlobs);
+        const order = marks === null ? [] : testsFirst
             .problems(commits, rooms.roomsOf(commits, marks), run.slices.some((slice) => slice.reproImpossible));
         return [
             this.check('History replay', new HistoryReplay(this.model).problems(run), 'the moves replay through the room model'),
             this.check('Commit rooms', roomCheck, `${commits.length} commit(s), each inside its room`),
             this.check('Test before production', order, 'tests committed before production in Testing'),
             this.check('Docs-Impact', this.docsImpact(commits, profile), 'every code commit declares its documentation impact'),
-            this.everyCommitGreen(commits, profile.fullSuiteCommand),
+            this.everyCommitGreen(commits, testsFirst, profile.fullSuiteCommand),
             this.humanRecords(run, slug, base),
         ];
     }
@@ -94,25 +95,36 @@ export class CheckHistory implements HistoryChecks {
     }
 
     // CI-FR-07 (OP-C3) — the profile's full suite on every commit; a commit already green with the same command is skipped.
-    private everyCommitGreen(commits: ReadonlyArray<BranchCommit>, command: string | null): CiCheck {
+    // TS-01 wants a test committed before its code, so a red commit that touches no production path passes once a later
+    // commit is green (B12). A commit that touches production, and the last one, must be green themselves.
+    private everyCommitGreen(commits: ReadonlyArray<BranchCommit>, order: TestBeforeProduction, command: string | null): CiCheck {
         if (command === null) {
             return this.check('Every commit green', ['no Full-suite command in pipeline.profile'], '');
         }
-        const problems: Array<string> = [];
+        const red: Array<{ readonly commit: BranchCommit; readonly position: number; readonly tail: string }> = [];
+        let lastGreen = -1;
         let skipped = 0;
-        for (const commit of commits) {
+        for (const [position, commit] of commits.entries()) {
             if (this.passed.has(commit.sha, command)) {
                 skipped += 1;
+                lastGreen = position;
                 continue;
             }
             const result = this.suite.run(commit.sha, command);
             if (result.passed) {
                 this.passed.add(commit.sha, command);
+                lastGreen = position;
             } else {
-                problems.push(`${commit.sha} failed \`${command}\`: ${result.tail}`);
+                red.push({ commit, position, tail: result.tail });
             }
         }
-        return this.check('Every commit green', problems, `\`${command}\` green on ${commits.length} commit(s)${skipped > 0 ? ` (${skipped} already green)` : ''}`);
+        const allowed = red.filter((entry) => entry.position < lastGreen && !order.touchesProduction(entry.commit));
+        const problems = red.filter((entry) => !allowed.includes(entry)).map((entry) => `${entry.commit.sha} failed \`${command}\`: ${entry.tail}`);
+        const notes = [
+            ...(skipped > 0 ? [` (${skipped} already green)`] : []),
+            ...(allowed.length > 0 ? [` · red before their code, green later: ${allowed.map((entry) => entry.commit.sha).join(', ')}`] : []),
+        ].join('');
+        return this.check('Every commit green', problems, `\`${command}\` green on ${commits.length - allowed.length} commit(s)${notes}`);
     }
 
     // CI-FR-10 (OP-C1) — what only a human may do, listed for the reviewer. Never fails: review is the guard.
