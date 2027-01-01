@@ -4,7 +4,6 @@ import type { RoomModel } from '../../domain/RoomModel.ts';
 import { ApprovalEvaluator } from './ApprovalEvaluator.ts';
 import { ArchitectureEvaluators } from './ArchitectureEvaluators.ts';
 import { ArchitectureShapeEvaluator } from './ArchitectureShapeEvaluator.ts';
-import { AttestationFileEvaluator } from './AttestationFileEvaluator.ts';
 import { DesignEvaluators } from './DesignEvaluators.ts';
 import { DocumentationEvaluators } from './DocumentationEvaluators.ts';
 import { GreenWithFullSuiteEvaluator } from './GreenWithFullSuiteEvaluator.ts';
@@ -32,7 +31,6 @@ export class DefaultEvaluators {
             ...new RequirementsEvaluators().all(),
             ...new DocumentationEvaluators(this.model).all(),
             new OpenQuestionsEvaluator(),
-            new AttestationFileEvaluator('RC-07', 'requirements-compliance', 'narration.md', null),
             ...new DesignEvaluators().all(),
             new ApprovalEvaluator('SD-02', 'system-design', 'system-design.md', 'design-authorship.md'),
             new ArchitectureShapeEvaluator(),

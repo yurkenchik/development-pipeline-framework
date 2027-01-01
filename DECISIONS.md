@@ -1,5 +1,5 @@
 > **Status:** register — framework-level decisions (`FW-DEC-NN`). Append-only; supersede, never edit a decided row.
-> **Last updated at:** 2026-12-15 · **Read** [`ENFORCEMENT-LAYERS.md`](./ENFORCEMENT-LAYERS.md) first.
+> **Last updated at:** 2027-01-01 · **Read** [`ENFORCEMENT-LAYERS.md`](./ENFORCEMENT-LAYERS.md) first.
 
 # Framework Decisions
 
@@ -52,6 +52,7 @@ Decisions about the framework itself — not about any host project. A host proj
 | FW-DEC-43 | 2026-12-15 | **`pipeline check` audits every run in the repo on each push** (pre-push), merged features included; CI keeps checking the PR's own branch. | A later change that breaks an earlier feature must show up before it leaves the machine. |
 | FW-DEC-44 | 2026-12-15 | **The branch that first brings the framework in needs no run** (SKL-FR-09): an `infra/` branch whose base has no lock passes CI with the shim, the lock and a filled profile; every other file it changes is listed for review. | Nothing governed the repo before it; asking for a run would make the first setup impossible. |
 | FW-DEC-45 | 2026-12-26 | **The human approves with a command, not a file.** `pipeline approve` (ENG-FR-20) replaces `design-authorship.md` and `architecture-approval.md`; `shared-understanding.md` (RC-08) is removed, because the two re-validation rounds already carry that confirmation. FW-DEC-20 stands: Architecture still can't pass without the human; only the form of the approval changes. **Rejected:** dropping both approvals with no replacement — `advance` is open to the agent, so an agent with clean gates could go from Design to code with no human approval. | Writing a file proved nothing the command doesn't. **Cost:** a "y" is easier to give without reading than a written statement; the decisions list and the diff offset that. The `Re-validation` lines sit in `REQUIREMENTS.md`, which the agent may write, so `narration.md` is now the only file of the Requirements room it can't. |
+| FW-DEC-46 | 2027-01-01 | **The human writes no `narration.md`.** RC-07 is retired and its ID is never reused; REQ-041 is reworded and cited by RC-09. The two re-validation rounds close the Requirements room. `pipeline approve` stays in Design (SD-02) and Architecture (AR-21); FW-DEC-20 and FW-DEC-45 stand. | The human already confirms every requirement in two rounds, and the rounds reset when its text changes; the file asked for the same confirmation again, by hand, in every run. **Cost:** the agent may write the `Re-validation` lines in `REQUIREMENTS.md`, so the Requirements room no longer has a record that only the human can make; the first one is the approval in Design. |
 
 ## Open (postponed)
 

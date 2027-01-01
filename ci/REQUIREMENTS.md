@@ -1,5 +1,5 @@
 > **Status:** approved by the owner 2026-12-10 (OP-C1..C8) · **C1–C4 validated by the owner 2026-12-10 — G7 done.**
-> **Last updated at:** 2026-12-10 · **Gap G7 (git hooks + CI — Layer 2, the authority).** Specs it implements: [`ENFORCEMENT-LAYERS.md`](../ENFORCEMENT-LAYERS.md) Layer 2 · [`ROOMS.md`](../milestones/07-orchestrator/ROOMS.md) §2 · the "Layer 2" lines of every milestone `CONSTRAINTS.md`. Builds on: [`engine/REQUIREMENTS.md`](../engine/REQUIREMENTS.md), [`hooks/REQUIREMENTS.md`](../hooks/REQUIREMENTS.md), [`validators/REQUIREMENTS.md`](../validators/REQUIREMENTS.md). Decisions: FW-DEC-16, 31, 33, 34.
+> **Last updated at:** 2027-01-01 · **Gap G7 (git hooks + CI — Layer 2, the authority).** Specs it implements: [`ENFORCEMENT-LAYERS.md`](../ENFORCEMENT-LAYERS.md) Layer 2 · [`ROOMS.md`](../milestones/07-orchestrator/ROOMS.md) §2 · the "Layer 2" lines of every milestone `CONSTRAINTS.md`. Builds on: [`engine/REQUIREMENTS.md`](../engine/REQUIREMENTS.md), [`hooks/REQUIREMENTS.md`](../hooks/REQUIREMENTS.md), [`validators/REQUIREMENTS.md`](../validators/REQUIREMENTS.md). Decisions: FW-DEC-16, 31, 33, 34.
 
 # Git Hooks and CI — Requirements
 
@@ -22,7 +22,7 @@ G7 adds:
   - replaying the gate history (TS-09);
   - each commit stays inside the room that was open (ROOMS §2), incl. the Testing exception (status/coverage columns of `REQUIREMENTS.md` only);
   - each change set declares its documentation impact (DM-03);
-  - human records: SD/AR approvals match their documents, the RC-07 narration exists.
+  - human records: SD/AR approvals match their documents.
 - **Git hooks** — fast local echo of the same checks. Feedback only, never the authority.
 - **A GitHub Actions workflow** that runs `pipeline ci` on every pull request (v1 is GitHub only, OP-C6).
 
@@ -96,7 +96,7 @@ Every commit touching test or production paths declares its doc impact (OP-C8). 
 - **Tests:** `CI-FR-09-UNIT-TST-01`
 
 ### CI-FR-10: Human records
-The approvals and attestation files the constraints name exist, and each approval matches the document's content — held by the gates CI re-runs (SD-02, AR-21, RC-07). The report lists for the reviewer every approval, escape, resolution, trade-off, settled violation, and change to `.pipeline/attestations/`, `pipeline.profile` or the hook settings (OP-C1). Informational: it never fails.
+The approvals and attestation files the constraints name exist, and each approval matches the document's content — held by the gates CI re-runs (SD-02, AR-21). The report lists for the reviewer every approval, escape, resolution, trade-off, settled violation, and change to `.pipeline/attestations/`, `pipeline.profile` or the hook settings (OP-C1). Informational: it never fails.
 - **Tests:** `CI-FR-10-UNIT-TST-01..02`
 
 ### CI-FR-14: Room moves carry their commit (OP-C2)

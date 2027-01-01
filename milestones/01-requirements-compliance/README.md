@@ -1,5 +1,5 @@
 > **Status:** milestone — contract, guides, and `CONSTRAINTS.md` (the gate). Evolving with the framework.
-> **Last updated at:** 2026-09-08 · **Milestone 1 of 7.** Runs alongside [Testing](../05-testing/).
+> **Last updated at:** 2027-01-01 · **Milestone 1 of 7.** Runs alongside [Testing](../05-testing/).
 
 # Milestone 1 — Requirements Compliance
 
@@ -8,13 +8,13 @@ Split, sharpen, and validate every requirement to a production-ready bar **befor
 ## Core discipline
 
 - Every requirement carries **exactly one** classification: **business** (`{FEATURE}-BR-NN`) or **technical/functional** (`{FEATURE}-FR-NN`). No requirement is both; none is unclassified.
-- Requirements are **negotiated with AI**, but the **human must be able to narrate the major scenarios unaided** — the AI's job is to surface what's important, what the human may not understand, and where they may be wrong.
+- Requirements are **negotiated with AI**, but the **human decides the major scenarios and confirms them in the re-validation rounds** — the AI's job is to surface what's important, what the human may not understand, and where they may be wrong.
 - Every requirement passes **≥2 re-validation rounds** against real business value before it is accepted.
 - **The 95% gate:** if the feature has unaddressed technical debt or is not covered at 95%+, it is **not production-ready**.
 
 ## Gate to pass
 
-Every requirement classified + ID'd + re-validated; open questions resolved; the human narrated the scenarios and confirmed the shared understanding in the re-validation rounds. The gate is defined constraint-by-constraint in [`CONSTRAINTS.md`](./CONSTRAINTS.md) and run as `ValidationRun::RequirementsCompliance`. Trace to tests and code and the 95% coverage bar need code, so they gate at Milestone 5 (`earliest_milestone`), not here.
+Every requirement classified + ID'd + re-validated; open questions resolved; the human confirmed the scenarios and the shared understanding in the re-validation rounds. The gate is defined constraint-by-constraint in [`CONSTRAINTS.md`](./CONSTRAINTS.md) and run as `ValidationRun::RequirementsCompliance`. Trace to tests and code and the 95% coverage bar need code, so they gate at Milestone 5 (`earliest_milestone`), not here.
 
 ## Planned files
 

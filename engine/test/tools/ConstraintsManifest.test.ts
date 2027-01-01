@@ -19,17 +19,20 @@ describe('ENG-FR-11 — constraints become a machine-readable manifest', () => {
 
         assert.equal(ids.includes('RC-08'), false, 'RC-08 is retired (FW-DEC-45)');
         assert.deepEqual(manifest.constraints.filter((constraint) => constraint.rules.includes('REQ-040')).map((constraint) => constraint.id), ['RC-09']);
-        const rc07 = manifest.constraints.find((constraint) => constraint.id === 'RC-07');
-        assert.deepEqual(rc07, {
-            id: 'RC-07',
+        assert.equal(ids.includes('RC-07'), false, 'RC-07 is retired (FW-DEC-46)');
+        assert.deepEqual(manifest.constraints.filter((constraint) => constraint.rules.includes('REQ-041')).map((constraint) => constraint.id), ['RC-09']);
+        const rc06 = manifest.constraints.find((constraint) => constraint.id === 'RC-06');
+        assert.deepEqual(rc06, {
+            id: 'RC-06',
             milestone: 1,
             gate: 'RequirementsCompliance',
             severity: 'Blocking',
-            title: 'The human narrated the major scenarios unaided',
-            rules: ['REQ-041'],
-            kinds: ['attestation'],
-            layer: '1 (agent cannot write it) + 2 (CI checks it exists)',
+            title: 'No contradiction or open question left unresolved',
+            rules: ['REQ-047'],
+            kinds: ['evidence'],
+            layer: '2',
         });
+        assert.deepEqual(manifest.constraints.find((constraint) => constraint.id === 'SD-02')?.kinds, ['attestation']);
         const rc03 = manifest.constraints.find((constraint) => constraint.id === 'RC-03');
         assert.deepEqual(rc03?.kinds, ['mechanical', 'judgment']);
         const ts32 = manifest.constraints.find((constraint) => constraint.id === 'TS-32');

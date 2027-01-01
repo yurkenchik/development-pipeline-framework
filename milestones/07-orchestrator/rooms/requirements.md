@@ -1,5 +1,5 @@
 > **Status:** room brief · **Milestone 1.** Spec: [`../ROOMS.md`](../ROOMS.md).
-> **Last updated at:** 2026-12-26
+> **Last updated at:** 2027-01-01
 
 # Requirements room
 
@@ -16,8 +16,7 @@
 ## Human-only steps
 
 - Sharp questions answered **first**, before the AI proposes requirements.
-- `narration.md`: the human narrates the happy path and the top failure paths **unaided**.
-- At least two re-validation rounds of every requirement, after its last edit. An edit resets them (RC-09).
+- At least two re-validation rounds of every requirement, after its last edit. An edit resets them (RC-09). They are how the human confirms the scenarios; no separate file is written.
 
 ## How to work
 

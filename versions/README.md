@@ -26,6 +26,7 @@ Every `<version>.md` has these 7 sections, in this order, none empty: **Summary 
 
 | Version | Date | Bump | Summary |
 |---------|------|------|---------|
+| [v0.4.0](0.4.0.md) | 2027-01-01 | minor | The human no longer writes `narration.md` (RC-07 retired): the two re-validation rounds close the Requirements room; `pipeline approve` is unchanged |
 | [v0.3.1](0.3.1.md) | 2027-01-01 | patch | Six fixes for correct branches that were refused: testing scope (B11), red test-first commits (B12), composition root (B15), finished runs against later documents (B16), upgrade commits with new skill files (B10), claims with backticks (B17) |
 | [v0.3.0](0.3.0.md) | 2026-12-26 | minor | `pipeline approve` replaces the design and architecture attestation files; `shared-understanding.md` (RC-08) retired; another feature's documents no longer fail a finished run (B9) |
 | [v0.2.1](0.2.1.md) | 2026-12-21 | patch | `pipeline check` scopes a merged run to its own commits (B8); an upgrade merge no longer records a violation (B7) |

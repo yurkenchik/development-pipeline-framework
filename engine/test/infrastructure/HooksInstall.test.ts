@@ -50,7 +50,7 @@ describe('HK-FR-09 / HK-FR-10 — installing the hooks into the host, and RunSta
         assert.deepEqual(rs06.evaluate(context), { verdict: 'GatePassed', detail: '' });
 
         const manifest = JSON.parse(readFileSync(new URL('../../data/constraints.json', import.meta.url), 'utf8')) as { constraints: Array<{ id: string }> };
-        assert.equal(manifest.constraints.length, 96, 'OP-H4 — 97 → 96 (RC-08 retired, FW-DEC-45)');
+        assert.equal(manifest.constraints.length, 95, 'OP-H4 — 97 → 95 (RC-08 retired, FW-DEC-45; RC-07 retired, FW-DEC-46)');
         assert.deepEqual(manifest.constraints.find((constraint) => constraint.id === 'RS-06'), {
             id: 'RS-06', milestone: 0, gate: 'RunStart', severity: 'Blocking', title: 'The harness hooks are installed', rules: [], kinds: ['mechanical'],
             layer: '1 (without the hooks there is no Layer 1, so the run does not open)',

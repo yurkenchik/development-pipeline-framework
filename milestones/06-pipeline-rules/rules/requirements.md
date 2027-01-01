@@ -1,5 +1,5 @@
 > **Status:** rule catalogue — `REQ-` (Requirements Compliance).
-> **Last updated at:** 2026-09-08 · **Area:** Requirements · **Authority:** [Milestone 6 README](../README.md) · **Gated milestone:** [01 Requirements Compliance](../../01-requirements-compliance/).
+> **Last updated at:** 2027-01-01 · **Area:** Requirements · **Authority:** [Milestone 6 README](../README.md) · **Gated milestone:** [01 Requirements Compliance](../../01-requirements-compliance/).
 
 # Pipeline Rules — Requirements (`REQ-`)
 
@@ -390,8 +390,8 @@ The `REQ-` catalogue governs how requirements are captured, classified, negotiat
 - **Check:** judgment
 
 ### REQ-041 — The human owns the scenarios
-- **Rule:** The human must be able to narrate the major scenarios of the feature unaided; the AI assists, it does not substitute.
-- **Defect prevented:** A human who can't narrate the feature can't validate it, and defers judgement they alone can make.
+- **Rule:** The human decides the major scenarios and confirms them in the re-validation rounds; the AI assists, it does not substitute.
+- **Defect prevented:** A human who leaves the scenarios to the AI can't validate the feature, and defers judgement they alone can make.
 - **Severity:** Blocking
 - **Enabled:** true
 - **Isolatable:** false

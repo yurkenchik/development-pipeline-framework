@@ -44,6 +44,7 @@ function walkToFinal(host: string): void {
 
     requirementsWorkspace(host);
     put(host, `.pipeline/evidence/${SLUG}/requirements-compliance/open-questions.md`, '- Do editors approve twice? — resolved: once\n');
+    // A run from before v0.4.0: its narration.md (RC-07) and shared-understanding.md (RC-08) are ignored and can stay.
     put(host, `.pipeline/attestations/${SLUG}/requirements-compliance/narration.md`, 'The reader opens the feed and sees only published articles.\n');
     put(host, `.pipeline/attestations/${SLUG}/requirements-compliance/shared-understanding.md`, 'Confirmed.\n');
     judge(host, 'RC-03', 'RC-05', 'RC-10', 'RC-11', 'RC-12', 'RC-13', 'RC-14', 'RC-15', 'RC-16', 'DM-04', 'DM-07', 'DM-08', 'DM-09', 'DM-10');

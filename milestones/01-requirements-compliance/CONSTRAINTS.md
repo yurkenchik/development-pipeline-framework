@@ -1,5 +1,5 @@
 > **Status:** milestone constraints — what `ValidationRun::RequirementsCompliance` evaluates. Constraint IDs `RC-NN` are provisional (ID scheme still open, see [`DECISIONS.md`](../../DECISIONS.md)).
-> **Last updated at:** 2026-12-26 · **Milestone 1 of 7.** Verdicts and the run format: [`ENFORCEMENT-LAYERS.md` §5](../../ENFORCEMENT-LAYERS.md#5-verdicts-and-the-validation-run). Rules cited: [`../06-pipeline-rules/rules/requirements.md`](../06-pipeline-rules/rules/requirements.md).
+> **Last updated at:** 2027-01-01 · **Milestone 1 of 7.** Verdicts and the run format: [`ENFORCEMENT-LAYERS.md` §5](../../ENFORCEMENT-LAYERS.md#5-verdicts-and-the-validation-run). Rules cited: [`../06-pipeline-rules/rules/requirements.md`](../06-pipeline-rules/rules/requirements.md).
 
 # Milestone 1 — Constraints
 
@@ -60,16 +60,13 @@ Scope: every rule whose `earliest_milestone` is `1` in [`registry.json`](../06-p
 - **Check:** evidence — `open-questions.md` lists every open question from the sharp-questions pass; each one is `resolved` or `deferred (owner, date)`. An item with no disposition → `GateFailed`.
 - **Layer:** 2
 
-### RC-07 — The human narrated the major scenarios unaided
-- **Rules:** REQ-041
-- **Check:** attestation — `narration.md` exists in the attestations folder: the human's own scenario narration (happy path + top failure paths).
-- **Layer:** 1 (agent cannot write it) + 2 (CI checks it exists)
+> `RC-07` (a `narration.md` file) is **retired** in v0.4.0 and its ID is never reused. The human decides the scenarios and confirms them in RC-09's two rounds (FW-DEC-46).
 
 > `RC-08` (a `shared-understanding.md` file) is **retired** in v0.3.0 and its ID is never reused. RC-09's two rounds carry that confirmation, and they reset whenever a requirement changes (FW-DEC-45).
 
 ### RC-09 — At least two re-validation rounds, reset on change
-- **Rules:** REQ-040, REQ-042, REQ-045
-- **Check:** evidence — each requirement in force's `Re-validation` line / ledger row shows ≥2 passed rounds; a requirement marked `- **Retired:**` needs none. **+ mechanical** — a requirement whose text changed (git) after its last round is treated as having 0 rounds. These rounds are how the human confirms the shared understanding (REQ-040).
+- **Rules:** REQ-040, REQ-041, REQ-042, REQ-045
+- **Check:** evidence — each requirement in force's `Re-validation` line / ledger row shows ≥2 passed rounds; a requirement marked `- **Retired:**` needs none. **+ mechanical** — a requirement whose text changed (git) after its last round is treated as having 0 rounds. These rounds are how the human confirms the shared understanding (REQ-040) and the major scenarios (REQ-041).
 - **Layer:** 2
 
 ### RC-10 — New scope enters as a new requirement

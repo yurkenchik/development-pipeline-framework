@@ -11,7 +11,7 @@ A gate answers one question: **may the run leave this room?** `pipeline gate` ev
 |------------|-----|-----------|
 | `mechanical` | the engine (validator, or the host's command from `pipeline.profile` §7) | fix what it reports |
 | `evidence` | the engine (records, their shape, captured test runs) | produce the record by doing the work — never write engine records by hand |
-| `attestation` | the engine checks the human's approval still matches the document (SD-02, AR-21), or that the human's file exists | tell the human what to run or write; never do it yourself |
+| `attestation` | the engine checks the human's approval still matches the document (SD-02, AR-21), or that the human's file exists (`repro-impossible.md`, rule sign-offs) | tell the human what to run or write; never do it yourself |
 | `judgment` | **you**, via `pipeline judge` | below |
 
 A constraint with two kinds reports the worse of the two.
@@ -39,7 +39,7 @@ A constraint with two kinds reports the worse of the two.
 ValidationRun::RequirementsCompliance   branch=feature/news-feed   stage=Requirements
  RC-01  one source of truth                  mechanical   L2      GatePassed
  RC-05  acceptance is testable               judgment     L3/4    NeedsConsideration  NEWS-FR-04: "fast" has no threshold
- RC-07  scenarios narrated unaided           attestation  L1+L2   GateFailed          narration.md missing — the human writes it
+ RC-06  no open question left unresolved     evidence     L2      GateFailed          open-questions.md missing
 VERDICT: GateFailed (1 Blocking) · 1 NeedsConsideration open → stage stays at Requirements
 ```
 

@@ -1,5 +1,5 @@
 > **Status:** framework contract — the four enforcement layers every constraint is assigned to.
-> **Last updated at:** 2026-11-15 · **Read** [`README.md`](./README.md) and [`MILESTONES.md`](./MILESTONES.md) first. Mechanical validators: [`enforcement/README.md`](./enforcement/README.md).
+> **Last updated at:** 2027-01-01 · **Read** [`README.md`](./README.md) and [`MILESTONES.md`](./MILESTONES.md) first. Mechanical validators: [`enforcement/README.md`](./enforcement/README.md).
 
 # Enforcement Layers
 
@@ -136,7 +136,7 @@ Each milestone owns its constraints in `milestones/<NN>-<name>/CONSTRAINTS.md`; 
 ValidationRun::RequirementsCompliance   branch=feature/news-feed   stage=Requirements
  RC-01  one source of truth                  mechanical   L2      GatePassed
  RC-05  acceptance is testable               judgment     L3/4    NeedsConsideration  NEWS-FR-04: "fast" has no threshold
- RC-07  scenarios narrated unaided           attestation  L1+L2   GateFailed          narration.md missing
+ RC-06  no open question left unresolved     evidence     L2      GateFailed          open-questions.md missing
  RC-09  ≥2 re-validation rounds              evidence     L2      GateFailed          NEWS-BR-02: 1 round
 VERDICT: GateFailed (2 Blocking) · 1 NeedsConsideration open  →  stage stays at Requirements
 ```

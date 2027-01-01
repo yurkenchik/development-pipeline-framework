@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hostRepo, openRun, pipeline } from '../support/hostRepo.ts';
 import { REQUIREMENTS_PATH, requirementsWithRounds, writeDoc } from '../support/requirementsDoc.ts';
@@ -41,12 +41,18 @@ describe('VAL-BR-01 — Requirements and its documentation pass, walked for real
         const evidence = join(host, '.pipeline', 'evidence', 'feature--news-feed', 'requirements-compliance');
         mkdirSync(evidence, { recursive: true });
         writeFileSync(join(evidence, 'open-questions.md'), '- Do editors approve twice? — resolved: once\n');
-        const attestations = join(host, '.pipeline', 'attestations', 'feature--news-feed', 'requirements-compliance');
-        mkdirSync(attestations, { recursive: true });
-        writeFileSync(join(attestations, 'narration.md'), 'The reader opens the feed and sees only published articles.\n');
         for (const id of ['RC-03', 'RC-05', 'RC-10', 'RC-11', 'RC-12', 'RC-13', 'RC-14', 'RC-15', 'RC-16', 'DM-04', 'DM-07', 'DM-08', 'DM-09', 'DM-10']) {
             assert.equal(pipeline(host, 'judge', id, '--pass').status, 0, id);
         }
+        // FW-DEC-46 — the two re-validation rounds are the human's confirmation: one short, and the room stays closed.
+        const reviewed = readFileSync(join(host, REQUIREMENTS_PATH), 'utf8');
+        writeDoc(host, reviewed.replace('R1 ✅ · R2 ✅', 'R1 ✅ · R2 ⏳'));
+        assert.match(pipeline(host, 'gate').stdout, /RC-09 .* GateFailed/);
+        writeDoc(host, reviewed);
+        const requirements = pipeline(host, 'gate');
+        assert.equal(requirements.status, 0, requirements.stdout);
+        assert.doesNotMatch(requirements.stdout, /RC-07|narration/);
+        assert.equal(existsSync(join(host, '.pipeline', 'attestations', 'feature--news-feed', 'requirements-compliance')), false, 'the human wrote no file');
         const advance = pipeline(host, 'advance');
         const reports = readdirSync(join(host, '.pipeline', 'runs', 'feature--news-feed')).sort();
         const documentation = readFileSync(join(host, '.pipeline', 'runs', 'feature--news-feed', reports.filter((name) => name.includes('DocumentationMaintenance')).pop() ?? ''), 'utf8');

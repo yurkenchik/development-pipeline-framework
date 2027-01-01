@@ -207,20 +207,6 @@
       "layer": "2"
     },
     {
-      "id": "RC-07",
-      "milestone": 1,
-      "gate": "RequirementsCompliance",
-      "severity": "Blocking",
-      "title": "The human narrated the major scenarios unaided",
-      "rules": [
-        "REQ-041"
-      ],
-      "kinds": [
-        "attestation"
-      ],
-      "layer": "1 (agent cannot write it) + 2 (CI checks it exists)"
-    },
-    {
       "id": "RC-09",
       "milestone": 1,
       "gate": "RequirementsCompliance",
@@ -228,6 +214,7 @@
       "title": "At least two re-validation rounds, reset on change",
       "rules": [
         "REQ-040",
+        "REQ-041",
         "REQ-042",
         "REQ-045"
       ],

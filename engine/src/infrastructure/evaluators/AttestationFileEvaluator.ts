@@ -6,9 +6,9 @@ import type { EvaluationContext } from '../../domain/EvaluationContext.ts';
 import type { KindResult } from '../../domain/KindResult.ts';
 import { RunDocuments } from './RunDocuments.ts';
 
-// ENG-FR-12 — a human-only record exists in .pipeline/attestations/<branch>/<stage>/ and, when it attests a fragment,
-// is newer than that fragment's last change (stale → GateFailed until re-attested). RC-07; and SD-02 / AR-21 for
-// runs approved with a hand-written file, before `pipeline approve` (ENG-FR-20).
+// ENG-FR-12 — a hand-written approval exists in .pipeline/attestations/<branch>/<stage>/ and is newer than the last change
+// to the fragment it attests (stale → GateFailed until re-attested). Only for SD-02 / AR-21 of runs approved before
+// `pipeline approve` (ENG-FR-20); no constraint asks for a new one (FW-DEC-46).
 // "Newer" is read from git history for committed files: a checkout, merge or fresh clone rewrites file times in index
 // order, so file times alone would make every attestation look older than the doc it attests. File times are used only
 // for what git cannot order: uncommitted edits.
@@ -18,9 +18,9 @@ export class AttestationFileEvaluator implements CheckEvaluator {
     public readonly kind: CheckKind = 'attestation';
     private readonly stage: string;
     private readonly fileName: string;
-    private readonly attests: string | null;
+    private readonly attests: string;
 
-    public constructor(constraintId: string, stage: string, fileName: string, attests: string | null) {
+    public constructor(constraintId: string, stage: string, fileName: string, attests: string) {
         this.constraintId = constraintId;
         this.stage = stage;
         this.fileName = fileName;
@@ -35,9 +35,6 @@ export class AttestationFileEvaluator implements CheckEvaluator {
         const relativePath = this.relativePath(context);
         if (!this.exists(context)) {
             return { verdict: 'GateFailed', detail: `${this.fileName} missing (human writes ${relativePath})` };
-        }
-        if (this.attests === null) {
-            return { verdict: 'GatePassed', detail: '' };
         }
         const documents = new RunDocuments(context);
         if (documents.all(this.attests).length === 0) {

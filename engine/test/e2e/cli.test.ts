@@ -96,7 +96,8 @@ describe('ENG-BR — the engine end to end, through its command line', () => {
         const gate = pipeline(host, 'gate');
         assert.equal(gate.status, 1);
         assert.match(gate.stdout, /^ValidationRun::RequirementsCompliance {3}branch=feature\/news-feed {3}stage=Requirements/);
-        assert.match(gate.stdout, /RC-07 .* GateFailed +narration\.md missing/);
+        assert.match(gate.stdout, /RC-06 .* GateFailed +\S*open-questions\.md missing/);
+        assert.doesNotMatch(gate.stdout, /RC-07|narration/, 'no handwritten narration is asked for (FW-DEC-46)');
         assert.match(gate.stdout, /RC-17 .* NeedsConsideration +mechanical validator not built \(G6\)/, 'Hardening sets stay unbuilt (OP-V5)');
         assert.match(gate.stdout, /RC-04 .* GateFailed +no REQUIREMENTS\.md under docs\/ changed on this branch/, 'V1 checks run for real');
         assert.ok(existsSync(join(host, '.pipeline', 'runs', 'feature--news-feed')));
@@ -105,7 +106,7 @@ describe('ENG-BR — the engine end to end, through its command line', () => {
         assert.equal(pipeline(host, 'judge', 'RC-04', '--pass').status, 1, 'RC-04 has no judgment part');
         assert.equal(pipeline(host, 'judge', 'RC-05').status, 2, 'one of --pass / --concern');
         assert.equal(pipeline(host, 'resolve', 'RC-05', '--as', 'passed', '--reason', 'x').status, 1, 'RC-05 already passes');
-        assert.equal(pipeline(host, 'resolve', 'RC-07', '--as', 'tradeoff', '--reason', 'later').status, 1, 'Blocking failure');
+        assert.equal(pipeline(host, 'resolve', 'RC-06', '--as', 'tradeoff', '--reason', 'later').status, 1, 'Blocking failure');
         assert.equal(pipeline(host, 'resolve', 'RC-04', '--as', 'passed', '--reason', 'x').status, 1, 'a proven Blocking failure is fixed, not resolved');
         const resolved = pipeline(host, 'resolve', 'RC-17', '--as', 'passed', '--reason', 'hardening reviewed by hand');
         assert.equal(resolved.status, 0, resolved.stderr);
